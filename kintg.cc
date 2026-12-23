@@ -168,6 +168,39 @@ namespace giac {
     return v; // to remove nop do a return *(eval(v)._VECTptr);
   }
 
+  // is_constant_wrt for a sum, product, power or usual function, by its arguments, with no
+  // derivative: 1 constant, 0 not, -1 unknown (terms that may cancel: derive decides)
+  static int constant_by_args(const gen & e,const gen & x,GIAC_CONTEXT){
+    const unary_function_ptr & u=e._SYMBptr->sommet;
+    const gen & f=e._SYMBptr->feuille;
+    if (u==at_plus || u==at_prod){
+      if (f.type!=_VECT)
+	return -1;
+      int n=0;
+      const_iterateur it=f._VECTptr->begin(),itend=f._VECTptr->end();
+      for (;it!=itend;++it){
+	if (it->type==_DOUBLE_ || is_exactly_zero(*it)) // (derive drops tiny floats)
+	  return -1;
+	if (!is_constant_wrt(*it,x,contextptr) && ++n>1 && u==at_plus)
+	  return -1;
+      }
+      if (n>1 && f._VECTptr->size()==2 && f._VECTptr->back().is_inv()) // u'v-uv' may be 0
+	return -1;
+      return n==0; // (the terms of a product's derivative are left as a sum: not 0)
+    }
+    if (u==at_pow){
+      if (f.type!=_VECT || f._VECTptr->size()!=2)
+	return -1;
+      const gen & n=f._VECTptr->back();
+      if ((n.type!=_INT_ || !n.val) && n.type!=_FRAC)
+	return -1;
+      return is_constant_wrt(f._VECTptr->front(),x,contextptr);
+    }
+    if (f.type!=_VECT && (u==at_neg || u==at_inv || u==at_sqrt || u==at_exp || u==at_ln || u==at_sin || u==at_cos || u==at_tan || u==at_atan))
+      return is_constant_wrt(f,x,contextptr);
+    return -1;
+  }
+
   bool is_constant_wrt(const gen & e,const gen & x,GIAC_CONTEXT){
     if (e.type==_VECT){
       const_iterateur it=e._VECTptr->begin(),itend=e._VECTptr->end();
@@ -181,6 +214,11 @@ namespace giac {
       return false;
     if (e.type!=_SYMB)
       return true;
+    if (x.type==_IDNT){
+      int c=constant_by_args(e,x,contextptr);
+      if (c>=0)
+	return c;
+    }
     return is_exactly_zero(derive(e,x,contextptr)); 
   }
 
@@ -1918,13 +1956,17 @@ namespace giac {
   }
 #endif
 
+  // u_tested: u is known not to be linear in gen_x, nor a root of a linear expression, nor c*(...)
+  static bool is_rewritable_as_f_of(const gen & fu,const gen & u,gen & fx,const gen & gen_x,bool u_tested,GIAC_CONTEXT);
+
+  // (called once is_rewritable_as_f_of has tested u)
   static bool in_is_rewritable_as_f_of(const gen & fu,const gen & u,gen & fx,const gen & gen_x,GIAC_CONTEXT){
     if (fu.type==_VECT){
       vecteur res;
       const_iterateur it=fu._VECTptr->begin(),itend=fu._VECTptr->end();
       gen tmp;
       for (;it!=itend;++it){
-	if (!is_rewritable_as_f_of(*it,u,tmp,gen_x,contextptr))
+	if (!is_rewritable_as_f_of(*it,u,tmp,gen_x,true,contextptr))
 	  return false;
 	res.push_back(tmp);
       }
@@ -2033,8 +2075,14 @@ namespace giac {
   // return fx(x) such that fu(x)=fx(u(x))
   // FIXME: should detect u=pow(.,inv(n)) with n integer
   bool is_rewritable_as_f_of(const gen & fu,const gen & u,gen & fx,const gen & gen_x,GIAC_CONTEXT){
+    return is_rewritable_as_f_of(fu,u,fx,gen_x,false,contextptr);
+  }
+
+  static bool is_rewritable_as_f_of(const gen & fu,const gen & u,gen & fx,const gen & gen_x,bool u_tested,GIAC_CONTEXT){
+    if (u_tested && (!u.is_symb_of_sommet(at_plus) || (fu.type!=_SYMB && fu.type!=_VECT && fu!=gen_x)))
+      return in_is_rewritable_as_f_of(fu,u,fx,gen_x,contextptr);
     gen a,b;
-    if (is_linear_wrt(u,gen_x,a,b,contextptr)){
+    if (!u_tested && is_linear_wrt(u,gen_x,a,b,contextptr)){
       fx=complex_subst(fu,gen_x,rdiv(gen_x-b,a,contextptr),contextptr);
       return false;// true?
     }
@@ -2645,7 +2693,17 @@ namespace giac {
 	df=derive(f,gen_x,contextptr);
 	fu=ratnormal(rdiv(e,df,contextptr),contextptr);
 	// pas OK 
-	if (is_rewritable_as_f_of(fu,f,fx,gen_x,contextptr)){
+	bool tst2=is_rewritable_as_f_of(fu,f,fx,gen_x,contextptr);
+#ifdef FLOWCE
+	if (!tst2){ // csc(x)^2*exp(cot(x)): the derivative of cos/sin holds sin^2+cos^2
+	  vecteur vt(lvarx(fu,gen_x));
+	  if (has_op(vt,*at_sin) && has_op(vt,*at_cos)){
+	    gen fu2=_trigcos(fu,contextptr);
+	    tst2=taille(fu2,256)<taille(fu,256) && is_rewritable_as_f_of(fu2,f,fx,gen_x,contextptr);
+	  }
+	}
+#endif
+	if (tst2){
 	  e=linear_integrate_nostep(fx,gen_x,tmprem,intmode,contextptr);
 	  remains_to_integrate=remains_to_integrate+complex_subst(tmprem,gen_x,f,contextptr)*df;
 	  return complex_subst(e,gen_x,f,contextptr);
