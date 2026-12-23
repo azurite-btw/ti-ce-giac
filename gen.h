@@ -555,12 +555,17 @@ namespace giac {
     }
 #endif // NO_UNARY_FUNCTION_COMPOSE
     bool quoted() const ;
-    inline bool operator ==(const unary_function_ptr & u) const { 
+    __attribute__((always_inline)) inline bool operator ==(const unary_function_ptr & u) const { 
       // if (&u==this) return true; 
 #if defined(TICE) && !defined(HOSTGIAC) // (24-bit pointers only)
       // equal but for bit 23 (the quoted flag): the difference is 0 or 2^23 (modulo 2^24). One
       // helper call (and) instead of two (xor, and): on the eZ80 they are ~1% of a calculation
-      return (((size_t)_ptr-(size_t)u._ptr)<<1)==0;
+      // (the asm hides the doubling: LLVM turns it back into a mask, a shift helper call)
+      size_t d=((size_t)_ptr-(size_t)u._ptr)<<1;
+#if __clang_major__ >= 20 // (CEdev v15.0's clang 19: "unable to legalize instruction")
+      __asm__("":"+r"(d));
+#endif
+      return d==0;
 #endif
       return ((ulonglong)(_ptr) & 0x7fffff )  == ((ulonglong)( u._ptr) & 0x7fffff );
 #ifdef x86_64

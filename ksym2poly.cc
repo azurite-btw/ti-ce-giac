@@ -2934,6 +2934,28 @@ namespace giac {
     return normal(e,true,contextptr);
   }
 
+#ifndef GIAC_HAS_STO_38
+  // false if nothing in g can make is_program answer 1 (each product and sum asks it)
+  static bool may_hold_program(const gen & g){
+    switch (g.type){
+    case _INT_: case _DOUBLE_: case _ZINT: case _CPLX: case _IDNT: case _STRNG: case _FRAC:
+      return false;
+    case _SYMB:
+      return g._SYMBptr->sommet==at_program || may_hold_program(g._SYMBptr->feuille);
+    case _VECT: {
+      const_iterateur it=g._VECTptr->begin(),itend=g._VECTptr->end();
+      for (;it!=itend;++it){
+	if (may_hold_program(*it))
+	  return true;
+      }
+      return false;
+    }
+    default:
+      return true;
+    }
+  }
+#endif
+
   // guess if g is a program/function: 1 func, 0 unknown, -1 not func
   static int is_program(const gen & g){
 #ifdef GIAC_HAS_STO_38
@@ -2965,6 +2987,10 @@ namespace giac {
     }
     if (g.is_program())
       return 1;
+#ifndef GIAC_HAS_STO_38
+    if (!may_hold_program(g._SYMBptr->feuille))
+      return 0;
+#endif
     vecteur v(lvar(g));
     if (v.size()==1 && v.front()==g){
       if (g.type!=_SYMB)

@@ -1,5 +1,6 @@
 // -*- mode:C++ ; compile-command: "g++ -I.. -I../include -DHAVE_CONFIG_H -DIN_GIAC -DGIAC_GENERIC_CONSTANTS -fno-strict-aliasing -g -c gen.cc -Wall" -*-
 #include "giacPCH.h"
+#include "../ramcode.h"
 #if 0 // def KMALLOC // mem config, start at 0x88052800 end at 0x8807d000
 const size_t stackptr=0x38000,stack_mask=0x3ffff;
 #else
@@ -740,12 +741,26 @@ namespace giac {
 #endif
   }
 
-  gen::~gen(){ 
-    if ( type>_DOUBLE_ && type!=_FLOAT_
-#if !defined SMARTPTR64 // || defined STATIC_BUILTIN_LEXER_FUNCTIONS
-	 && type!=_FUNC 
+#ifndef SMARTPTR64
+  // 1 for the types without a counted pointer (_INT_, _DOUBLE_, _FUNC, _FLOAT_), by type. A table:
+  // LLVM makes one bit test of the four comparisons, a variable shift and an and, both helper calls
+  // on the eZ80, in each copy and destruction of a gen (6% of a calculation)
+  static const unsigned char gen_immediate_tab[_FLOAT_+1]={1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1};
+  static inline __attribute__((always_inline)) bool gen_immediate(unsigned char type){
+    const unsigned char * t=gen_immediate_tab;
+#if __clang_major__ >= 20 // (CEdev v15.0's clang 19: "unable to legalize instruction")
+    __asm__("":"+r"(t)); // (a table LLVM can read becomes the bit test again)
 #endif
-	 ){
+    return t[type];
+  }
+#endif
+
+  RAMFUNC gen::~gen(){ 
+#ifndef SMARTPTR64
+    if (!gen_immediate(type)){
+#else
+    if ( type>_DOUBLE_ && type!=_FLOAT_){
+#endif
       // optimization for ref_count access must be checked in multi-thread
       ref_count_t * rc=(ref_count_t *) & ref_count();
       if (*rc!=-1 && !--*rc){
@@ -1394,12 +1409,12 @@ namespace giac {
     subtype=0;
   }
 
-  gen::gen(const gen & e) { 
-    if (e.type>_DOUBLE_ && e.type!=_FLOAT_
+  RAMFUNC gen::gen(const gen & e) { 
 #ifndef SMARTPTR64
-	&& e.type!=_FUNC
+    if (!gen_immediate(e.type)) {
+#else
+    if (e.type>_DOUBLE_ && e.type!=_FLOAT_) {
 #endif
-	) {
       if (
 #ifdef SMARTPTR64
 	  (*((ulonglong *) &e) >> 16)
@@ -1883,7 +1898,7 @@ namespace giac {
     return *this=gen(a);
   }
 
-  gen & gen::operator = (const gen & a){
+  RAMFUNC gen & gen::operator = (const gen & a){
       if (!(type | a.type)){ // two _INT_ (type<<_DECALAGE was a 24-bit shift: a helper call on the CE)
 	subtype=a.subtype;
 	val=a.val;
@@ -1891,9 +1906,7 @@ namespace giac {
       }
       //dbg_printf("operator = \n");
       //dbg_printf("operator = source %s\n",a.print(context0).c_str());
-      if (a.type>_DOUBLE_ && a.type!=_FLOAT_ 
-	  && a.type!=_FUNC && a.__ZINTptr
-	  ){
+      if (!gen_immediate(a.type) && a.__ZINTptr){
 	ref_count_t * rc=(ref_count_t *)&a.ref_count();
 	if (*rc!=-1)
 	  ++(*rc); // increase ref count
@@ -1912,9 +1925,7 @@ namespace giac {
       __ZINTptr=a.__ZINTptr;
       type=a.type;
       // Now we delete the target 
-      if ( type_save>_DOUBLE_ && type_save!=_FLOAT_
-	   && type_save!=_FUNC 
-	   )
+      if (!gen_immediate(type_save))
 	delete_ptr(subtype,type_save,ptr_save);
       //dbg_printf("operator = target %s\n",print(context0).c_str());
       return *this;
@@ -8248,6 +8259,22 @@ namespace giac {
   bool is_undef(const sparse_poly1 & s){
     return !s.empty() && is_undef(s.front().exponent);
   }
+  // e holds undef: lidnt without its list (lidnt can only leave out more, a mute variable)
+  static bool has_undef(const gen & e){
+    if (e.type==_IDNT)
+      return !strcmp(e._IDNTptr->id_name,string_undef);
+    if (e.type==_SYMB)
+      return has_undef(e._SYMBptr->feuille);
+    if (e.type!=_VECT)
+      return false;
+    const_iterateur it=e._VECTptr->begin(),itend=e._VECTptr->end();
+    for (;it!=itend;++it){
+      if (has_undef(*it))
+	return true;
+    }
+    return false;
+  }
+
   bool is_undef(const gen & e){
     switch (e.type){
     case _IDNT:
@@ -8267,7 +8294,7 @@ namespace giac {
     case _FRAC:
       return is_undef(e._FRACptr->num);
     case _SYMB:
-      return contains(lidnt(e),undef);
+      return has_undef(e) && contains(lidnt(e),undef);
     default:
       return false;
     }
