@@ -3404,7 +3404,7 @@ namespace giac {
     return res;
   }
 
-  vecteur int_failed; // integrands without a formula, of this input (answer_before empties it)
+  vecteur int_failed; // integrands without a formula, of this input and its steps (answer_before empties it)
   static gen assumeeval0(const identificateur & x,GIAC_CONTEXT){ identificateur y(x); return y.eval(1,x,contextptr); }
   static gen integrate0(const gen & e,const identificateur & x,gen & remains_to_integrate,GIAC_CONTEXT){
     bool b_acosh=keep_acosh_asinh(contextptr);
@@ -3420,7 +3420,7 @@ namespace giac {
     res=integrate0_(e,x,rem,contextptr);
     if (is_zero(res) && !is_zero(rem) && e.type==_SYMB){ // nothing found: as typed, not as rewritten on the way
       rem=e;
-      if (int_failed.size()<4) int_failed.push_back(key);
+      if (int_failed.size()<4 && !ctrl_c && !interrupted) int_failed.push_back(key);
     }
     remains_to_integrate=remains_to_integrate+rem;
     keep_acosh_asinh(b_acosh,contextptr);

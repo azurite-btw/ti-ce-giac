@@ -3865,6 +3865,37 @@ namespace giac {
     return res;
   }
 
+  // s's sign, by sturmsign. Remembered for the last few: simplifying ln(abs(1/cos(t)+tan(t))) asks again at each pass.
+  // The values of its variables (assumptions included) and the angle mode are part of the question
+  static int abs_sign(const gen & s,GIAC_CONTEXT){
+#ifdef FLOWCE
+    static vecteur * seen;
+    static unsigned next;
+    vecteur v(lidnt(s));
+    for (unsigned i=0;i<v.size();++i)
+      v[i]=v[i]._IDNTptr->eval(1,v[i],contextptr);
+    const gen key=makevecteur(s,v,angle_mode(contextptr));
+    if (!seen)
+      seen=new vecteur;
+    for (unsigned i=0;i<seen->size();i+=2){
+      if ((*seen)[i]==key)
+	return (*seen)[i+1].val;
+    }
+    const int j=sturmsign(s,false,contextptr);
+    if (!ctrl_c && !interrupted && taille(s,60)<60){
+      if (seen->size()<8){
+	seen->push_back(key); seen->push_back(j);
+      }
+      else {
+	(*seen)[next]=key; (*seen)[next+1]=j; next=(next+2)%8;
+      }
+    }
+    return j;
+#else
+    return sturmsign(s,false,contextptr);
+#endif
+  }
+
   static gen real_abs(const gen & s,GIAC_CONTEXT){
     gen tmp=evalf_double(s,1,contextptr);
     if (tmp.type==_DOUBLE_){
@@ -3887,7 +3918,7 @@ namespace giac {
 #endif
       }	
     }
-    int j=sturmsign(s,false,contextptr);
+    int j=abs_sign(s,contextptr);
     if (!j || j==-2)
       return symb_abs(s);
     return j*s;
