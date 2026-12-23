@@ -891,11 +891,14 @@ namespace giac {
       return 0;
     if (P>=1)
       return n;
+#ifndef FLOWCE // (it gave wrong values, 1537610289 for (5000,0.5), and took 11 KB: count them all)
     if (n>1000)
       return binomial_icdf(n,P,double(giac_rand(contextptr))/rand_max2,contextptr);
+#endif
     int ok=0;
     P*=rand_max2;
     for (int i=0;i<n;++i){
+      if (ctrl_c || interrupted) return undef;
       if (giac_rand(contextptr)<=P)
 	ok++;
     }

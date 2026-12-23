@@ -70,14 +70,18 @@ at_bitand,
 at_bitnot,
 at_bitor,
 at_bitxor,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_blockmatrix,
+#endif
 //at_border,
 at_bounded_function,
 #ifdef WITH_SHEET
 at_moustache,
 #endif
 at_break,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_breakpoint,
+#endif
 #ifndef NOTURTLE
 at_cache_tortue,
 #endif
@@ -102,7 +106,9 @@ at_cfsolve,
 //at_changebase,
 at_char,
 at_charpoly,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_chinrem,
+#endif
 //at_chisquared,
 //at_chisquared_cdf,
 //at_chisquared_icdf,
@@ -118,7 +124,9 @@ at_coeff,
 at_col,
 at_coldim,
 at_collect,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_colnorm,
+#endif
 at_color,
 //at_comDenom,
 at_comb,
@@ -128,9 +136,13 @@ at_comment,
 at_compare,
 at_complex,
 at_concat,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_cond,
+#endif
 at_conj,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_cont,
+#endif
 at_contains,
 at_content,
 at_convert,
@@ -145,10 +157,12 @@ at_cos,
 at_cos2sintan,
 at_cosh,
 at_cot,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_count,
 at_count_eq,
 at_count_inf,
 at_count_sup,
+#endif
 //at_curvature,
 #if defined WITH_SHEET || defined WITH_STATS
 at_covariance,
@@ -167,7 +181,9 @@ at_csolve,
 //at_cyclotomic,
 //at_cylinder,
 //at_czeros,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_debug,
+#endif
 //at_debug_infolevel,
 at_decrement,
 at_degree,
@@ -200,7 +216,9 @@ at_disque_centre,
 at_divis,
 at_divisors,
 at_divmod,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_divpc,
+#endif
 #ifdef WITH_TABVAR
 at_domain,
 #endif
@@ -227,7 +245,9 @@ at_eigenvals,
 //at_eigenvectors,
 at_eigenvects,
 //at_eliminate,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_epsilon2zero,
+#endif
 at_equal2diff,
 at_equal2list,
 //at_equation,
@@ -269,11 +289,15 @@ at_f2nd,
 //at_fMax,
 //at_fMin,
 at_factor,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_factor_xn,
+#endif
 at_factorial,
 at_factors,
 //at_fclose,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_fcoeff,
+#endif
 //at_fft,
 //at_fft_mult_size,
 at_fill_rect,
@@ -289,7 +313,9 @@ at_fill_rect,
 at_flatten,
 at_flatten1,
 at_float,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_float2rational,
+#endif
 at_floor,
 at_fmod,
 //at_fopen,
@@ -331,10 +357,14 @@ at_goto,
 at_diff, // grad(f,[x,y]) is diff(f,[x,y]) (_grad: 1.2 KB, its coordinates option)
 //at_gramschmidt,
 //at_greduce,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_hadamard,
+#endif
 at_halftan,
 at_halftan_hyp2exp,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_halt,
+#endif
 at_has,
 //at_heapify,
 //at_heappop,
@@ -353,8 +383,10 @@ at_horner,
 at_hyp2exp,
 at_iabcuv,
 //at_ibasis,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_ibpdv,
 at_ibpu,
+#endif
 at_ichinrem,
 at_ichrem,
 at_icontent,
@@ -397,7 +429,9 @@ at_invztrans,
 at_iquo,
 at_iquorem,
 //at_iquosto,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_iratrecon,
+#endif
 at_irem,
 //at_iremsto,
 //at_is_matrix,
@@ -414,7 +448,9 @@ at_jordan,
 at_ker,
 at_kernel,
 at_kill,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_l1norm,
+#endif
 at_l2norm,
 at_label,
 at_lagrange,
@@ -452,7 +488,9 @@ at_linear_regression,
 at_linear_regression_plot,
 #endif
 //at_LineTan,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_linfnorm,
+#endif
 at_linsolve,
 //at_linspace,
 //at_list2mat,
@@ -474,7 +512,9 @@ at_logb,
 at_lu,
 at_lvar,
 at_makelist,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_makemat,
+#endif
 //at_makemod,
 at_makesuite,
 at_makevector,
@@ -482,10 +522,14 @@ at_map,
 //at_mat2list,
 at_matpow,
 at_matrix,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_matrix_norm,
+#endif
 at_max,
 //at_max_algext,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_maxnorm,
+#endif
 #if defined WITH_SHEET || defined WITH_STATS
 at_mean,
 at_median,
@@ -546,7 +590,9 @@ at_pas_de_cote,
 at_pcar,
 at_pcoeff,
 //at_periodic,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_peval,
+#endif
 at_piecewise,
 #ifdef WITH_PLOT
 at_plot,
@@ -611,7 +657,9 @@ at_product,
 //at_prog_eval_level,
 at_proot,
 at_propfrac,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_ptayl,
+#endif
 at_purge,
 //at_python,
 //at_python_compat,
@@ -660,7 +708,9 @@ at_re,
 //at_read,
 //at_read32,
 at_real,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_realproot,
+#endif
 #ifndef NOTURTLE
 at_rectangle_plein,
 #endif
@@ -672,7 +722,9 @@ at_recule,
 at_regrouper,
 at_rem,
 at_remove,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_reorder,
+#endif
 #ifndef NOTURTLE
 at_repete,
 #endif
@@ -690,8 +742,10 @@ at_rhs,
 at_right,
 //at_rm_a_z,
 //at_rm_all_vars,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_rmbreakpoint,
 at_rmwatch,
+#endif
 #ifndef NOTURTLE
 at_rond,
 #endif
@@ -702,7 +756,9 @@ at_roots,
 at_round,
 at_row,
 at_rowdim,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_rownorm,
+#endif
 //at_rpn,
 at_rref,
 //at_rsolve,
@@ -756,8 +812,10 @@ at_sq,
 at_sqrfree,
 at_sqrt,
 at_srand,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_sst,
 at_sst_in,
+#endif
 #if defined WITH_SHEET || defined WITH_STATS
 at_stdDev,
 at_stddev,
@@ -800,7 +858,9 @@ at_tanh,
 at_taylor,
 at_tchebyshev1,
 at_tchebyshev2,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_tcoeff,
+#endif
 at_tcollect,
 at_tcollectsin,
 at_texpand,
@@ -825,7 +885,9 @@ at_trigsin,
 at_trigtan,
 at_trn,
 at_trunc,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_truncate,
+#endif
 at_tsimplify,
 at_type,
 #ifdef WITH_UNITS
@@ -858,7 +920,9 @@ at_vers,
 at_version,
 //at_vpotential,
 //at_warn_equal_in_prog,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_watch,
+#endif
 //at_weibulld,
 //at_weibulld_cdf,
 //at_weibulld_icdf,
