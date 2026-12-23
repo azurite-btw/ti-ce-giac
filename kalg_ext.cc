@@ -1755,7 +1755,31 @@ namespace giac {
     return true;
   }
 
+#ifdef FLOWCE
+  // g of one free variable takes both signs: seen from a few of its values, before the exact study
+  // (find_range, sturmab), whose answer would be the same, "no constant sign"
+  static __attribute__((noinline)) bool both_signs(const gen & g,GIAC_CONTEXT){
+    const vecteur v(lidnt(g));
+    if (v.size()!=1 || v[0]._IDNTptr->eval(1,v[0],contextptr)!=v[0])
+      return false;
+    static const signed char at[]={3,-5,1,-1,29,-31}; // (quarters)
+    int seen=0;
+    for (unsigned i=0;i<sizeof(at);++i){
+      const gen y=evalf_double(subst(g,v[0],at[i]/4.0,false,contextptr),1,contextptr);
+      if (y.type==_DOUBLE_ && fabs(y._DOUBLE_val)>1e-2 && fabs(y._DOUBLE_val)<1e6)
+	seen |= y._DOUBLE_val>0?1:2;
+      if (seen==3)
+	return true;
+    }
+    return false;
+  }
+#endif
+
   static int insturmsign1(const gen & g0,bool strict,GIAC_CONTEXT){
+#ifdef FLOWCE
+    if (both_signs(g0,contextptr))
+      return 0;
+#endif
     gen g=recursive_normal(exact(g0,contextptr),contextptr);
     if (has_i(g))
       return 0;

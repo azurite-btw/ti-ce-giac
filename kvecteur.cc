@@ -1607,10 +1607,46 @@ namespace giac {
     return false;
   }
 
+#ifdef FLOWCE
+  // The Schur iterations stop too early at times (x^6+15x^5-15x^4+735x^3+585x^2-8400x-10875: -15.9453
+  // for -17.9426): the roots corrected all together (Durand-Kerner), a real one staying real. Kept only
+  // if they converge, and only if the first correction shows
+  static void polish(const vecteur & w,vecteur & res){
+    const int n=int(res.size());
+    if (n<3 || int(w.size())!=n+1) return;
+    const gen c0=evalf_double(w,1,context0);
+    if (c0.type!=_VECT) return;
+    const vecteur & c=*c0._VECTptr;
+    for (int i=0;i<=n;++i) if (c[i].type!=_DOUBLE_) return;
+    vecteur z(res);
+    double err=1;
+    for (int it=0;it<30 && err>1e-6 && !ctrl_c && !interrupted;++it){
+      err=0;
+      for (int i=0;i<n;++i){
+	gen q=c[0];
+	for (int j=0;j<n;++j) if (j!=i) q=q*(z[i]-z[j]);
+	if (is_zero(q,context0)) return; // (two equal: a multiple root)
+	gen d=horner(c,z[i])/q;
+	if (z[i].type==_DOUBLE_) d=re(d,context0);
+	z[i]=z[i]-d;
+	const gen e=evalf_double(abs(d,context0)/(abs(z[i],context0)+gen(1e-3)),1,context0);
+	if (e.type!=_DOUBLE_ || !(e._DOUBLE_val<1e10)) return;
+	if (e._DOUBLE_val>err) err=e._DOUBLE_val;
+      }
+      if (!it && err<2e-5) return; // (right already)
+    }
+    if (err<1e-4) res=z;
+  }
+#endif
+
   static bool in_proot(const vecteur & w,double & eps,int & rprec,vecteur & res,bool isolaterealroot,GIAC_CONTEXT){
     if (eps<1e-300)
       eps=1e-11;
-    return proot_real1(w,eps,rprec,res,contextptr);
+    if (!proot_real1(w,eps,rprec,res,contextptr)) return false;
+#ifdef FLOWCE
+    polish(w,res);
+#endif
+    return true;
   }
 
   bool is_exact(const vecteur & v){

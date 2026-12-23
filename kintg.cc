@@ -196,7 +196,7 @@ namespace giac {
 	return -1;
       return is_constant_wrt(f._VECTptr->front(),x,contextptr);
     }
-    if (f.type!=_VECT && (u==at_neg || u==at_inv || u==at_sqrt || u==at_exp || u==at_ln || u==at_sin || u==at_cos || u==at_tan || u==at_atan))
+    if (f.type!=_VECT && (u==at_neg || u==at_inv || u==at_sqrt || u==at_exp || u==at_ln || u==at_sin || u==at_cos || u==at_tan || u==at_atan || u==at_asin || u==at_acos))
       return is_constant_wrt(f,x,contextptr);
     return -1;
   }
@@ -222,8 +222,27 @@ namespace giac {
     return is_exactly_zero(derive(e,x,contextptr)); 
   }
 
+  // asin(2x/3), ln(x+sqrt(x^2+1)): a usual function of fractions and roots in x, never linear (nor
+  // rational) in x; ln(2^x) or asin(sin(x)) may be, and are not said to be of this kind
+  static bool transcendental_in(const gen & e,const gen & x,GIAC_CONTEXT){
+    if (e.type!=_SYMB || x.type!=_IDNT)
+      return false;
+    const unary_function_ptr & u=e._SYMBptr->sommet;
+    const gen & f=e._SYMBptr->feuille;
+    if (f.type==_VECT || !(u==at_asin || u==at_acos || u==at_atan || u==at_ln || u==at_exp || u==at_sin || u==at_cos || u==at_tan))
+      return false;
+    const vecteur v(rlvarx(f,x));
+    for (const_iterateur it=v.begin();it!=v.end();++it){
+      if (*it!=x && !(it->is_symb_of_sommet(at_pow) && it->_SYMBptr->feuille[1].type==_FRAC))
+	return false;
+    }
+    return !is_constant_wrt(f,x,contextptr);
+  }
+
   // return true if e=a*x+b
   bool is_linear_wrt(const gen & e,const gen &x,gen & a,gen & b,GIAC_CONTEXT){
+    if (transcendental_in(e,x,contextptr))
+      return false;
     a=derive(e,x,contextptr);
     if (is_undef(a) || !is_constant_wrt(a,x,contextptr))
       return false;
@@ -985,6 +1004,23 @@ namespace giac {
 
   gen linear_integrate_nostep(const gen & e,const gen & x,gen & remains_to_integrate,int intmode,GIAC_CONTEXT);
 
+#ifdef FLOWCE
+  // the integral of 1/s, s=sqrt(Ax^2+Bx+C) with numbers A, B, C: asin(-(2Ax+B)/sqrt(D))/sqrt(-A) or
+  // ln|s+sqrt(A)x+B/(2sqrt(A))|/sqrt(A)
+  static __attribute__((noinline)) bool inv_sqrt_quadratic(const gen & A,const gen & B,const gen & C,const gen & s,const gen & x,gen & I,GIAC_CONTEXT){
+    if (is_strictly_positive(A,contextptr)){
+      const gen r=sqrt(A,contextptr),l=s+r*x+ratnormal(B/(2*r),contextptr);
+      I=(is_strictly_positive(4*A*C-B*B,contextptr)?symb_ln(l):lnabs(l,contextptr))/r; // (l > 0 without real roots)
+      return true;
+    }
+    const gen D=B*B-4*A*C;
+    if (!is_strictly_positive(D,contextptr))
+      return false;
+    I=asin(ratnormal(-(2*A*x+B)/sqrt(D,contextptr),contextptr),contextptr)/sqrt(-A,contextptr);
+    return true;
+  }
+#endif
+
   static bool integrate_sqrt(gen & e,const gen & gen_x,const vecteur & rvar,gen & res,gen & remains_to_integrate,int intmode,GIAC_CONTEXT){ // x and a power
     // subcase 1: power is a fraction of int
     // find rational parametrization if possible
@@ -1226,6 +1262,20 @@ namespace giac {
 	else
 	  C=Py;
 	e=(C+PD/D)/sqrt(argument,contextptr);
+#ifdef FLOWCE
+	// a number (or 0) over the root is left, x/(9*sqrt(9-4x^2)) or an asin more: no substitution
+	const gen num1=ratnormal(C+PD/D,contextptr);
+	if (is_zero(num1)){
+	  res=alpha;
+	  return true;
+	}
+	gen J;
+	if (lidnt(num1).empty() && is_quadratic_wrt(argument,gen_x,a,b,c,contextptr) && lidnt(makevecteur(a,b,c)).empty()
+	    && inv_sqrt_quadratic(a,b,c,sqrt(argument,contextptr),gen_x,J,contextptr)){
+	  res=alpha+num1*J;
+	  return true;
+	}
+#endif
 	if (is_quadratic_wrt(argument,gen_x,a,b,c,contextptr)){
 	  if (!is_positive(-a,contextptr)){
 	    gen sqrta(sqrt(a,contextptr));
@@ -1233,13 +1283,16 @@ namespace giac {
 	    gen m(id_m);
 	    tmpe=eval(rdiv(complex_subst(e*sqrt(argument,contextptr),argument,pow(m+sqrta*gen_x,2),contextptr),b-plus_two*sqrta*m,contextptr),1,contextptr);
 	    tmpe=ratnormal(complex_subst(tmpe,gen_x,rdiv(m*m-c,b-plus_two*sqrta*m,contextptr),contextptr),contextptr);
-	    tmpres=linear_integrate_nostep(tmpe,m,tmprem,intmode | 2,contextptr);
+	    gen mm(m);
+	    tmpres=integrate_rational(tmpe,m,tmprem,mm,intmode | 2,contextptr);
 	    remains_to_integrate=remains_to_integrate+complex_subst(plus_two*tmprem,m,sqrt(argument,contextptr)-sqrta*gen_x,contextptr);
 	    res= alpha+complex_subst(plus_two*tmpres,m,sqrt(argument,contextptr)-sqrta*gen_x,contextptr);
 	    return true;
 	  }
 	  else {
-	    gen D=sqrt_noabs(b*b-gen(4)*a*c,contextptr);
+	    gen D=b*b-gen(4)*a*c;
+	    // (a positive number: sqrt_noabs solves and factors x^2-D)
+	    D=lidnt(D).empty() && is_strictly_positive(D,contextptr)?sqrt(D,contextptr):sqrt_noabs(D,contextptr);
 	    gen sD=sign(D,contextptr);
 	    if (is_minus_one(sD)){
 	      D=-D;
@@ -2365,49 +2418,290 @@ namespace giac {
 
   // intmode bit 0 is used for sqrt int control, bit 1 control step/step info
 #ifdef FLOWCE
-  // (DeltaCE) P0 times a power Q^(k/2) of a quadratic, k = 1 or -1 (x^2*sqrt(1-x^2)), P0 not odd
-  // about Q's vertex (then u = Q does it: x*sqrt(1-x^2)): Ostrogradsky's method, written with P =
-  // P0*Q^((k+1)/2) over sqrt(Q): R*sqrt(Q) + lambda*integrate(1/sqrt(Q)), R of degree deg(P)-1 from
-  // R'Q + R Q'/2 + lambda = P, its coefficients from the top degree down (integrate_id_rem's general
-  // search took 19 s on the calculator for x^2*sqrt(1-x^2)). Its own function: in integrate_id_rem's
-  // big frame its code took 8 KB
+  static bool is_sqrt_power(const gen & g){ // ...^(k/2)
+    const gen & k=g._SYMBptr->feuille[1];
+    return k.type==_FRAC && k._FRACptr->den==2;
+  }
+  // polynomials of sqrt_quadratic: vectors of coefficients, x^i's at i
+  static gen rn(const gen & g,GIAC_CONTEXT){
+    return (g.type==_INT_ || g.type==_ZINT)?g:ratnormal(g,contextptr);
+  }
+  static bool coeffs(const gen & g,const gen & x,vecteur & v,GIAC_CONTEXT){
+    if (lvarx(g,x).size()>1)
+      return false;
+    const gen c=_coeff(makesequence(g,x),contextptr);
+    if (c.type==_VECT && !c._VECTptr->empty()){
+      v=*c._VECTptr;
+      vreverse(v.begin(),v.end());
+    }
+    else
+      v=vecteur(1,g);
+    return v.size()<=13;
+  }
+  static gen from_coeffs(const vecteur & v,const gen & x){
+    gen r=0;
+    for (unsigned i=v.size();i--;) r=r*x+v[i];
+    return r;
+  }
+  static void times(vecteur & v,const vecteur & q,GIAC_CONTEXT){ // v*q, q of degree 2
+    vecteur r(v.size()+2,0);
+    for (unsigned i=0;i<v.size();++i)
+      for (int j=0;j<3;++j) r[i+j]+=v[i]*q[j];
+    for (unsigned i=0;i<r.size();++i) r[i]=rn(r[i],contextptr);
+    v=r;
+  }
+  static bool divide(vecteur & v,const vecteur & q,GIAC_CONTEXT){ // v/q if it is a polynomial
+    if (v.size()<3)
+      return false;
+    vecteur r(v),d(v.size()-2);
+    for (unsigned i=d.size();i--;){
+      d[i]=rn(r[i+2]/q[2],contextptr);
+      for (int j=0;j<2;++j) r[i+j]=rn(r[i+j]-d[i]*q[j],contextptr);
+    }
+    if (!is_zero(r[0]) || !is_zero(r[1]))
+      return false;
+    v=d;
+    return true;
+  }
+  static void shift(vecteur & v,const gen & p,GIAC_CONTEXT){ // v(x+p)
+    if (is_zero(p))
+      return;
+    for (unsigned i=1;i<v.size();++i)
+      for (unsigned j=v.size()-1;j-->i-1;) v[j]=rn(v[j]+p*v[j+1],contextptr);
+  }
+  // A rational function times Q^(k/2), Q a quadratic with numbers, k odd, its denominator powers of Q
+  // and of one x-p. With t = x-p it is P/(t^m Q^l sqrt(Q)), and its integral (Ostrogradsky, Hermite)
+  //   T sqrt(Q)/(t^u Q^l) + lambda*integrate(1/sqrt(Q)) + mu*integrate(1/(t sqrt(Q))), u = max(m-1,0)
+  // T's coefficients, lambda and mu from linear equations; for l = 0 one after the other: t^i in T gives
+  //   t^i ((i-u+1-2l)A t^2 + (i-u+1/2-l)B t + (i-u)C), over t if m = 0
+  // (the general search below took 8 to 19 s on the calculator for x^2*sqrt(1-x^2), 1/(9-4x^2)^(3/2),
+  // sqrt(9+x^2)/x^2.) Its own function: in integrate_id_rem's big frame its code took 8 KB
   static __attribute__((noinline)) bool sqrt_quadratic(const gen & e,const gen & x,const vecteur & rvar,gen & res,GIAC_CONTEXT){
-    if (rvar.size()!=2 || !rvar.back().is_symb_of_sommet(at_pow) || rvar.back()._SYMBptr->feuille.type!=_VECT)
+    if (rvar.size()!=2 || !rvar.back().is_symb_of_sommet(at_pow) || rvar.back()._SYMBptr->feuille.type!=_VECT || !is_sqrt_power(rvar.back()))
       return false;
     const gen & rt=rvar.back(),& q=rt._SYMBptr->feuille._VECTptr->front(),& k=rt._SYMBptr->feuille._VECTptr->back();
-    const gen half=fraction(1,2),qc=_coeff(makesequence(q,x),contextptr);
-    if ((k!=half && k!=-half) || qc.type!=_VECT || qc._VECTptr->size()!=3 || !lidnt(qc).empty())
+    vecteur Q,P,D;
+    if (k._FRACptr->num.type!=_INT_ || absint(k._FRACptr->num.val)>9 || !coeffs(q,x,Q,contextptr) || Q.size()!=3 || !lidnt(Q).empty())
       return false;
-    const gen A=qc[0],B=qc[1],C=qc[2],P0=ratnormal(e/rt,contextptr),Pt=ratnormal(subst(P0,x,x-B/(2*A),false,contextptr),contextptr);
-    const gen P=k==half?ratnormal(P0*q,contextptr):P0; // (over sqrt(Q): x^2/sqrt(9-x^2) has P0 = x^2/(9-x^2), P = x^2)
-    if (lvarx(P,x).size()>1 || !is_constant_wrt(_denom(P,contextptr),x,contextptr) || is_zero(ratnormal(Pt+subst(Pt,x,-x,false,contextptr),contextptr))) // (odd: u = Q)
+    const vecteur Q0(Q);
+    if (is_zero(rn(Q[1]*Q[1]-4*Q[2]*Q[0],contextptr)))
       return false;
-    const gen pc=_coeff(makesequence(P,x),contextptr);
-    const int n=pc.type==_VECT?int(pc._VECTptr->size())-1:0;
-    if (n<1 || n>12)
+    const gen P0=ratnormal(e/rt,contextptr),half=fraction(1,2);
+    if (rlvarx(P0,x).size()>1) // (the root left in it, (sqrt(x^2+1)-1)/x: lvarx does not see it)
       return false;
-    vecteur r(n+2,0); // R's coefficient of x^j at j; at m = 0 the equation gives lambda (r[n+1])
-    for (int m=n;m>=0;--m){
-      const gen t=ratnormal(pc[n-m]-gen(2*m+1)*B*r[m]*half-gen(m+1)*C*r[m+1],contextptr);
-      r[m?m-1:n+1]=m?ratnormal(t/(m*A),contextptr):t;
+    if (!coeffs(_numer(P0,contextptr),x,P,contextptr) || !coeffs(_denom(P0,contextptr),x,D,contextptr))
+      return false;
+    int l=-(k._FRACptr->num.val+1)/2;
+    while (divide(D,Q,contextptr)) ++l;
+    while (l>0 && divide(P,Q,contextptr)) --l;
+    for (;l<0;++l) times(P,Q,contextptr);
+    // D = d*(x-p)^m
+    const int m=int(D.size())-1,u=m?m-1:0,w=m?0:1;
+    const gen d=D[m];
+    gen p=0;
+    if (m){
+      p=rn(-D[m-1]/(m*d),contextptr);
+      shift(D,p,contextptr);
+      for (int i=0;i<m;++i) if (!is_zero(D[i])) return false;
+      shift(P,p,contextptr);
+      shift(Q,p,contextptr);
+      if (is_zero(Q[0])) return false;
     }
-    int low=0; // R as x^low times the rest: x*(2*x^2-1)/8, as giac writes it
-    while (low<n-1 && is_zero(r[low])) ++low;
-    gen R=0,I=0;
-    for (int j=n-1;j>=low;--j) R=R*x+r[j];
-    const gen & L=r[n+1],D=B*B-4*A*C,s=sqrt(q,contextptr);
-    if (!is_zero(L)){ // the integral of 1/sqrt(Q): asin(-(2Ax+B)/sqrt(D))/sqrt(-A), ln|sqrt(Q)+sqrt(A)x+B/(2sqrt(A))|/sqrt(A)
-      if (is_strictly_positive(A,contextptr))
-	I=lnabs(s+sqrt(A,contextptr)*x+ratnormal(B/(2*sqrt(A,contextptr)),contextptr),contextptr)/sqrt(A,contextptr);
-      else if (is_strictly_positive(D,contextptr))
-	I=asin(ratnormal(-(2*A*x+B)/sqrt(D,contextptr),contextptr),contextptr)/sqrt(-A,contextptr);
-      else
+    int N=int(P.size())-1;
+    if (N<m+2*l) N=m+2*l;
+    if (N>14)
+      return false;
+    while (int(P.size())<=N) P.push_back(0);
+    for (int i=0;i<=N;++i) P[i]=rn(P[i]/d,contextptr);
+    const int nt=N-1+w;
+    vecteur T(nt,0);
+    gen lambda,mu;
+    if (l){
+      matrice M;
+      for (int i=0;i<nt;++i){
+	vecteur c(N+1,0);
+	c[i-w+2]=(i-u+1-2*l)*Q[2];
+	c[i-w+1]=(i-u-l+half)*Q[1];
+	if (i>=w) c[i-w]=(i-u)*Q[0];
+	M.push_back(c);
+      }
+      vecteur c(1,1);
+      for (int i=0;i<l;++i) times(c,Q,contextptr);
+      for (int j=0;j<=(m?1:0);++j){ // lambda's, mu's
+	vecteur r(N+1,0);
+	for (unsigned i=0;i<c.size();++i) r[m-j+i]=c[i];
+	M.push_back(r);
+      }
+      const vecteur S=linsolve(mtran(M),P,contextptr);
+      if (int(S.size())!=N+1 || is_undef(S.front()) || !lidnt(S).empty())
 	return false;
+      for (int i=0;i<nt;++i) T[i]=S[i];
+      lambda=S[nt];
+      if (m) mu=S[nt+1];
     }
-    res=pow(x,low)*ratnormal(R,contextptr)*s+L*I;
+    else {
+      for (int i=0;i<u;++i){ // from the lowest power up
+	T[i]=rn(P[i]/((i-u)*Q[0]),contextptr);
+	P[i+1]=rn(P[i+1]-T[i]*(i-u+half)*Q[1],contextptr);
+	P[i+2]=rn(P[i+2]-gen(i-u+1)*T[i]*Q[2],contextptr);
+      }
+      for (int i=nt-1;i>=u;--i){ // from the highest down
+	T[i]=rn(P[i-w+2]/((i-u+1)*Q[2]),contextptr);
+	P[i-w+1]=rn(P[i-w+1]-T[i]*(i-u+half)*Q[1],contextptr);
+	if (i>=w) P[i-w]=rn(P[i-w]-gen(i-u)*T[i]*Q[0],contextptr);
+      }
+      lambda=P[m];
+      if (m) mu=P[m-1];
+    }
+    const gen s=sqrt(q,contextptr);
+    gen I;
+    res=0;
+    if (!is_zero(lambda)){
+      if (!inv_sqrt_quadratic(Q0[2],Q0[1],Q0[0],s,x,I,contextptr))
+	return false;
+      res=lambda*I;
+    }
+    if (!is_zero(mu)){
+      const gen & C=Q[0],& B=Q[1];
+      const bool neg=is_strictly_positive(-C,contextptr);
+      if (!neg && !is_strictly_positive(C,contextptr))
+	return false;
+      const gen r=sqrt(neg?-C:C,contextptr),t=x-p,h=ratnormal(B*t+2*C,contextptr);
+      if (neg)
+	I=mu*symb_atan(is_zero(B)?s/r:h/(2*r*s))/r;
+      else if (is_zero(B)) // (s < r for a Q with a maximum)
+	I=mu/(2*r)*(is_strictly_positive(Q[2],contextptr)?symb_ln(s-r):lnabs(s-r,contextptr))-mu/(2*r)*symb_ln(s+r);
+      else
+	I=-mu*lnabs((h+2*r*s)/t,contextptr)/r;
+      res=res+I;
+    }
+    // T as x^low times the rest: x*(2*x^2-1)/8, as giac writes it; Q's powers in it with the root
+    shift(T,-p,contextptr);
+    while (T.size()>1 && is_zero(T.back())) T.pop_back();
+    if (T.empty() || is_zero(T.back()))
+      return true;
+    while (divide(T,Q0,contextptr)) --l;
+    unsigned low=0;
+    while (is_zero(T[low])) ++low;
+    vecteur R(T.begin()+low,T.end());
+    const gen r=pow(x,int(low))*ratnormal(from_coeffs(R,x),contextptr)/pow(x-p,u);
+    res=(l>0?r/(l==1?s:pow(q,l-half,contextptr)):r*(l?pow(q,half-l,contextptr):s))+res;
     return true;
   }
 #endif
+
+#ifndef FLOWCE_KHICAS // (no room in the KhiCAS-like build: slower there, same answers)
+  // y squarefree of degree k>=3 (rational coefficients), N a polynomial: N/sqrt(y) = (B sqrt(y))' + C/sqrt(y), deg C <= k-2.
+  // C != 0 and no residue at infinity (k odd; or deg C < k/2-1; or y, C even and 4|k): no elementary antiderivative
+  // 1: decided, C != 0; 2: C = 0; 0: not decided
+  static __attribute__((noinline)) int genus_rule(vecteur N,const vecteur & y,vecteur & B,GIAC_CONTEXT){
+    const int k=int(y.size())-1;
+    if (k<3 || is_zero(y[k]) || !lidnt(makevecteur(N,y)).empty() || has_num_coeff(makevecteur(N,y)))
+      return 0;
+    for (unsigned i=0;i<y.size();++i) if (!is_integer(y[i]) && y[i].type!=_FRAC) return 0;
+    const gen half=fraction(1,2);
+    int m=int(N.size())-1;
+    B=vecteur(m>=k-1?m-k+2:0,0);
+    for (;m>=k-1;--m){
+      const int j=m-k+1;
+      const gen b=rn(N[m]/((j+k*half)*y[k]),contextptr);
+      B[j]=b;
+      for (int i=0;i<=k;++i)
+	if (j+i>=1) N[j+i-1]=rn(N[j+i-1]-b*(j+i*half)*y[i],contextptr);
+    }
+    while (!N.empty() && is_zero(N.back())) N.pop_back();
+    if (N.empty()) return 2;
+    bool ok=(k%2) || 2*(int(N.size())-1)<k-2;
+    if (!ok && k%4==0){
+      ok=true;
+      for (unsigned i=1;i<y.size();i+=2) ok=ok && is_zero(y[i]);
+      for (unsigned i=1;i<N.size();i+=2) ok=ok && is_zero(N[i]);
+    }
+    if (!ok) return 0;
+    // squarefree: gcd(y,y') a number
+    modpoly p(y),q; vreverse(p.begin(),p.end());
+    gen d; lcmdeno(p,d,contextptr);
+    q=derivative(p);
+    if (gcd(p,q,0).size()>1) return 0;
+    return 1;
+  }
+  static bool genus_root(const gen & e,const gen & x,const vecteur & rvar,gen & res,gen & rem,GIAC_CONTEXT){
+    const gen rt=(rvar.size()==3 && rvar[1].is_symb_of_sommet(at_pow))?rvar[1]:rvar.back(),tr=rvar.size()==3?(rt==rvar[1]?rvar[2]:rvar[1]):gen(0);
+    if (rvar.size()<2 || rvar.size()>3 || !rt.is_symb_of_sommet(at_pow) || rt._SYMBptr->feuille.type!=_VECT || !is_sqrt_power(rt))
+      return false;
+    const gen & q=rt._SYMBptr->feuille._VECTptr->front(),& kk=rt._SYMBptr->feuille._VECTptr->back();
+    if (kk._FRACptr->num.type!=_INT_ || absint(kk._FRACptr->num.val)>5) return false;
+    gen t=x,Q=q,e1=e;
+    vecteur y,N,B;
+    if (rvar.size()==3){ // P(sin(ax+b)) sqrt(Q(sin(ax+b))), or cos: t = sin, dx = dt/(a sqrt(1-t^2))
+      const gen & u=tr; gen a,b;
+      if (!(u.is_symb_of_sommet(at_sin) || u.is_symb_of_sommet(at_cos)) || !is_linear_wrt(u._SYMBptr->feuille,x,a,b,contextptr)) return false;
+      identificateur id(" t"); t=id;
+      gen r(identificateur(" r"));
+      const gen P1=subst(e/rt,u,t,false,contextptr);
+      Q=subst(q,u,t,false,contextptr);
+      if (contains(P1,x) || contains(Q,x)) return false;
+      if (!coeffs(Q,t,y,contextptr) || y.size()>8) return false;
+      gen P0=ratnormal(P1*pow(Q,(kk._FRACptr->num.val+1)/2,contextptr),contextptr);
+      if (rlvarx(P0,t).size()>1 || contains(_denom(P0,contextptr),t) || contains(_denom(Q,contextptr),t) || !coeffs(P0,t,N,contextptr)) return false;
+      vecteur w(3,0); w[0]=1; w[2]=-1;
+      times(y,w,contextptr);
+      if (genus_rule(N,y,B,contextptr)!=1) return false;
+      res=0; rem=e;
+      return true;
+    }
+    if (contains(_denom(q,contextptr),x) || !coeffs(q,x,y,contextptr)) return false;
+    const gen P0=ratnormal(e/rt*pow(q,(kk._FRACptr->num.val+1)/2,contextptr),contextptr);
+    if (rlvarx(P0,x).size()>1 || contains(_denom(P0,contextptr),x) || !coeffs(P0,x,N,contextptr)) return false; // (coeffs takes a rational function too)
+    vecteur N1(N);
+    const int r=genus_rule(N,y,B,contextptr);
+    if (!r) return false;
+    const gen BB=from_coeffs(B,x),s=sqrt(q,contextptr);
+    res=BB*s;
+    rem=0;
+    if (r==1)
+      rem=ratnormal(P0-derive(BB,x,contextptr)*q-BB*derive(q,x,contextptr)/2,contextptr)/s;
+    return true;
+  }
+  bool trig_residue(const gen & e,const gen & x,GIAC_CONTEXT);
+  bool no_formula(const gen & e,const gen & x,GIAC_CONTEXT){ // proved: e has no elementary antiderivative (false: not known)
+    if (trig_residue(e,x,contextptr)) return true;
+    vecteur v(1,x); gen res,rem;
+    rlvarx(e,x,v);
+    return genus_root(e,x,v,res,rem,contextptr) && !is_zero(rem);
+  }
+#endif
+  // a polynomial of degree >= 1 times sin(u)^m cos(u)^n, u = ax+b, m or n = -1: a simple pole in e^(iu) with a residue that is
+  // not constant: no elementary antiderivative (Rothstein, Trager; Bronstein 5.6)
+  static bool trig_exps(const gen & f,const gen & x,int k,gen & u,int & m,int & n,bool & poly,GIAC_CONTEXT){
+    if (!contains(f,x)) return true;
+    if (f.type==_SYMB){
+      const unary_function_ptr & s=f._SYMBptr->sommet; const gen & a=f._SYMBptr->feuille;
+      if (s==at_neg) return trig_exps(a,x,k,u,m,n,poly,contextptr);
+      if (s==at_inv) return trig_exps(a,x,-k,u,m,n,poly,contextptr);
+      if (s==at_prod && a.type==_VECT){
+	for (unsigned i=0;i<a._VECTptr->size();++i) if (!trig_exps((*a._VECTptr)[i],x,k,u,m,n,poly,contextptr)) return false;
+	return true;
+      }
+      if (s==at_pow && a.type==_VECT && a[1].type==_INT_ && absint(a[1].val)<20)
+	return trig_exps(a[0],x,k*a[1].val,u,m,n,poly,contextptr);
+      if (s==at_sin || s==at_cos || s==at_tan){
+	gen c,d;
+	if (is_zero(u)){ if (!is_linear_wrt(a,x,c,d,contextptr) || !lidnt(makevecteur(c,d)).empty()) return false; u=a; }
+	else if (u!=a) return false;
+	if (s==at_sin) m+=k; else if (s==at_cos) n+=k; else { m+=k; n-=k; }
+	return true;
+      }
+    }
+    if (k<0 || lvarx(f,x)!=vecteur(1,x) || contains(_denom(f,contextptr),x)) return false;
+    if (!is_zero(ratnormal(derive(f,x,contextptr),contextptr))) poly=true;
+    return true;
+  }
+  bool trig_residue(const gen & e,const gen & x,GIAC_CONTEXT){
+    if (!angle_radian(contextptr)) return false;
+    gen u; int m=0,n=0; bool poly=false;
+    return trig_exps(e,x,1,u,m,n,poly,contextptr) && poly && (m==-1 || n==-1);
+  }
   gen integrate_id_rem(const gen & e_orig,const gen & gen_x,gen & remains_to_integrate,GIAC_CONTEXT,int intmode){
 #ifdef LOGINT
     LOGMSG << gettext("integrate id_rem ") << e_orig << "\n";
@@ -2486,6 +2780,10 @@ namespace giac {
       if (integrate_step0(e,gen_x,l1,m1,res,remains_to_integrate,contextptr,intmode))
 	return res;
     }
+    if (e.is_symb_of_sommet(at_integrate) || trig_residue(e,gen_x,contextptr)){
+      remains_to_integrate=e;
+      return 0;
+    }
     // Step1: detection of some unary_op[linear fcn]
     unary_function_ptr u=e._SYMBptr->sommet;
     gen f=e._SYMBptr->feuille,a,b;
@@ -2545,6 +2843,10 @@ namespace giac {
     // Step2: detection of f(u)*u' 
     vecteur v(1,gen_x);
     rlvarx(e,gen_x,v);
+#ifdef FLOWCE
+    if (sqrt_quadratic(e,gen_x,v,res,contextptr)) // (before texpand, no help to it and slow)
+      return res;
+#endif
     int rvarsize=int(v.size());
     bool tx=rvarsize>1;
 #ifdef TICE
@@ -2572,10 +2874,6 @@ namespace giac {
     }
     vecteur rvar=v;
     gen fu,fx;
-#ifdef FLOWCE
-    if (sqrt_quadratic(e,gen_x,rvar,res,contextptr))
-      return res;
-#endif
     if (rvarsize<=TRY_FU_UPRIME){ // otherwise no hope
       const_iterateur it=v.begin(),itend=v.end();
       ++it; // don't try x!
@@ -2720,6 +3018,10 @@ namespace giac {
       else
 	return e*gen_x;
     }
+#ifndef FLOWCE_KHICAS
+    if (genus_root(e,gen_x,rvar,res,remains_to_integrate,contextptr))
+      return res;
+#endif
     // try with argument of the product or of a power
     v.clear();
     bool est_puissance;
@@ -2734,7 +3036,18 @@ namespace giac {
       est_puissance=false;
     }
     const_iterateur vt=v.begin(),vtend=v.end();
+#ifdef FLOWCE
+    // x and the root of a quadratic: a factor with the root is not u' (its integral is an asin or a ln,
+    // or a fraction over the root), and integrating it cost as much as integrate_sqrt below
+    gen qa,qb,qc;
+    const bool one_root=rvarsize==2 && rvar.back().is_symb_of_sommet(at_pow) && is_sqrt_power(rvar.back())
+      && is_quadratic_wrt(rvar.back()._SYMBptr->feuille._VECTptr->front(),gen_x,qa,qb,qc,contextptr);
+#endif
     for (int i=0;(i<TRY_FU_UPRIME) && (vt!=vtend);++vt,++i){
+#ifdef FLOWCE
+      if (one_root && rlvarx(*vt,gen_x).size()>1)
+	continue;
+#endif
       gen tmprem,u=linear_integrate_nostep(*vt,gen_x,tmprem,intmode|2,contextptr);
       if (is_undef(u) || !is_zero(tmprem)){
 	gen tst=*vt;
@@ -3003,6 +3316,14 @@ namespace giac {
 
   gen linear_integrate(const gen & e,const gen & x,gen & remains_to_integrate,GIAC_CONTEXT){
     gen ee(normalize_sqrt(e,contextptr));
+    if (ee!=e){
+      const vecteur w=lop(ee,at_pow); gen a,b,c;
+      for (unsigned i=0;i<w.size();++i)
+	if (w[i]._SYMBptr->feuille[1].type==_FRAC && !is_quadratic_wrt(w[i]._SYMBptr->feuille[0],x,a,b,c,contextptr)){ // sqrt((256x^3+..)/(16x)^2): a square left
+	  ee=normalize_sqrt(ee,contextptr);
+	  break;
+	}
+    }
     return linear_apply(ee,x,remains_to_integrate,contextptr,integrate_gen_rem);
   }
 
@@ -3083,10 +3404,25 @@ namespace giac {
     return res;
   }
 
+  vecteur int_failed; // integrands without a formula, of this input (answer_before empties it)
+  static gen assumeeval0(const identificateur & x,GIAC_CONTEXT){ identificateur y(x); return y.eval(1,x,contextptr); }
   static gen integrate0(const gen & e,const identificateur & x,gen & remains_to_integrate,GIAC_CONTEXT){
     bool b_acosh=keep_acosh_asinh(contextptr);
     keep_acosh_asinh(true,contextptr);
-    gen res=integrate0_(e,x,remains_to_integrate,contextptr);
+    gen res;
+    const gen key=makevecteur(e,x,assumeeval0(x,contextptr));
+    if (equalposcomp(int_failed,key)){
+      keep_acosh_asinh(b_acosh,contextptr);
+      remains_to_integrate=remains_to_integrate+e;
+      return 0;
+    }
+    gen rem;
+    res=integrate0_(e,x,rem,contextptr);
+    if (is_zero(res) && !is_zero(rem) && e.type==_SYMB){ // nothing found: as typed, not as rewritten on the way
+      rem=e;
+      if (int_failed.size()<4) int_failed.push_back(key);
+    }
+    remains_to_integrate=remains_to_integrate+rem;
     keep_acosh_asinh(b_acosh,contextptr);
     return res;
   }
@@ -3118,7 +3454,7 @@ namespace giac {
   static int ggb_intcounter=0;
 
 #ifdef FLOWCE
-  // (DeltaCE) sums, products and powers only (roots too): continuous where finite
+  // (DeltaCE) sums, products, powers (roots too), ln and abs only: continuous where finite
   static bool algebraic_only(const gen & g){
     if (g.type==_VECT){
       for (const_iterateur it=g._VECTptr->begin();it!=g._VECTptr->end();++it)
@@ -3127,11 +3463,11 @@ namespace giac {
     }
     if (g.type!=_SYMB) return true;
     const unary_function_ptr & u=g._SYMBptr->sommet;
-    return (u==at_plus || u==at_prod || u==at_pow || u==at_neg || u==at_inv) && algebraic_only(g._SYMBptr->feuille);
+    return (u==at_plus || u==at_prod || u==at_pow || u==at_neg || u==at_inv || u==at_ln || u==at_abs) && algebraic_only(g._SYMBptr->feuille);
   }
   // (DeltaCE) an algebraic antiderivative at a bound: its value there when that is a number (the
   // one-sided limit's series of 3*((-x)^(1/3)*(1/2+i*sqrt(3)/2))^2/2 at -1 took 7 s on the
-  // calculator for the same value), else the limit (x^(-1/2) at 0; ln, atan, abs: always)
+  // calculator for the same value), else the limit (x^(-1/2) at 0; atan: always)
   static gen bound_value(const gen & F,const gen & x,const gen & b,int dir,GIAC_CONTEXT){
     if (!is_inf(b) && algebraic_only(F)){
       const gen v=eval(subst(F,x,b,false,contextptr),1,contextptr);
@@ -3494,6 +3830,22 @@ namespace giac {
       borig=borne_sup=v[3];
       if (borne_inf==borne_sup)
 	return 0;
+      if (!is_inf(borne_inf) && !is_inf(borne_sup) && v[0].is_symb_of_sommet(at_integrate) && v[0]._SYMBptr->feuille.type==_VECT && v[0]._SYMBptr->feuille._VECTptr->size()==4){
+	// I(x) = integrate(h(y),y,g1(x),g2(x)) left: by parts, (x-c)I = 0 at both ends when g1 = g2 at one (the order swapped)
+	const vecteur w=*v[0]._SYMBptr->feuille._VECTptr;
+	if (w[1].type==_IDNT && !contains(w[0],x)){
+	  const gen g=w[3]-w[2];
+	  const bool za=is_zero(ratnormal(subst(g,x,borne_inf,false,contextptr),contextptr)),zb=is_zero(ratnormal(subst(g,x,borne_sup,false,contextptr),contextptr));
+	  if (za || zb){
+	    const gen f=(x-(za?borne_sup:borne_inf))*(subst(w[0],w[1],w[2],false,contextptr)*derive(w[2],x,contextptr)-subst(w[0],w[1],w[3],false,contextptr)*derive(w[3],x,contextptr));
+	    const gen J=_integrate(makesequence(ratnormal(f,contextptr),x,borne_inf,borne_sup),contextptr);
+	    if (!is_undef(J) && !contains(J,at_integrate))
+	      return J;
+	  }
+	  if (evalf_double(borne_inf,1,contextptr).type==_DOUBLE_ && evalf_double(borne_sup,1,contextptr).type==_DOUBLE_ && tegral(v[0],x,borne_inf,borne_sup,1e-6,(1<<5),res,true,contextptr))
+	    return res;
+	}
+      }
       v[0]=ceil2floor(v[0],contextptr,true);
       vecteur lfloor(lop(v[0],at_floor));
       lfloor=lvarx(lfloor,x);
@@ -3919,7 +4271,7 @@ namespace giac {
       return false;
     if (!loptab(Heavisidetosign(f,contextptr),sign_floor_ceil_round_tab).empty() )
       return false;
-    if (f.type!=_SYMB || is_constant_wrt(f,x,contextptr))
+    if (f.type!=_SYMB || !contains(f,x))
       return true;
     unary_function_ptr & u=f._SYMBptr->sommet;
     gen g=f._SYMBptr->feuille,a,b,c;
