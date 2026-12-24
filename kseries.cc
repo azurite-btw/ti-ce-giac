@@ -2536,14 +2536,16 @@ namespace giac {
 	  }
 	}
       }
+      // (not with two roots of x: one rootof([..x..],[..x..]), where infinity gave 0, or a root's sign lost)
+      const gen pf=lop(rlvarx(e,x),at_pow).size()>1?e:partfrac(e,false,contextptr);
       if (lim_point==unsigned_inf){
 	LOGMSG << gettext("Warning, infinity is unsigned, perhaps you meant +infinity")<< "\n";
-	first_try = subst(partfrac(e,false,contextptr),x,lim_point,false,contextptr);
+	first_try = subst(pf,x,lim_point,false,contextptr);
 	// first_try = subst(ratnormal(e,contextptr),x,lim_point,false,contextptr);
       }
       else {
 	//bool b=assume_t_in_ab(x,direction==1?lim_point:lim_point-1,direction==-1?lim_point:lim_point+1,true,true,contextptr);
-	first_try = quotesubst(partfrac(e,false,contextptr),x,lim_point,contextptr);
+	first_try = quotesubst(pf,x,lim_point,contextptr);
 	// if (b) purgenoassume(x,contextptr);
 	// first_try = quotesubst(ratnormal(e,contextptr),x,lim_point,contextptr);
       }

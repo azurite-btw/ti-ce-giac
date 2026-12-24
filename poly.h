@@ -1230,6 +1230,7 @@ namespace giac {
       return (a_max.front()<b_max.front());
     }
     T b=other.coord.front().value;
+    int stuck=0;
     while (a_max >= b_max){
       // errors should be trapped here and false returned if error occured
       if (ctrl_c || interrupted) // (stopped, each coefficient becomes an error, err-err is not 0:
@@ -1244,10 +1245,17 @@ namespace giac {
       quo.coord.push_back(monomial<T>(q,a_max-b_max));
       const tensor<T> & temp=other.shift(a_max-b_max,q);
       rem.TSub(temp,rem); // rem = rem-temp;
-      if (rem.coord.size())
-	a_max=rem.coord.front().index;
-      else
+      if (rem.coord.empty())
 	break;
+      // the leading term must cancel (decimals: after a few times). A coefficient with roots that is 0 but not
+      // seen as 0 kept it, the quotient filled all memory: all stops
+      if (!(a_max==rem.coord.front().index))
+	stuck=0;
+      else if (++stuck>20){
+	stack_hit=ctrl_c=interrupted=true;
+	return false;
+      }
+      a_max=rem.coord.front().index;
     }
     return(true);    
   }

@@ -2639,7 +2639,7 @@ namespace giac {
       var=ggb_var(arg[0]);
       // if var is not assigned and arg[0] depends linearly on var, add an assumption
       if (complex_mode(contextptr)==false && var.type==_IDNT && var._IDNTptr->eval(1,var,contextptr)==var){
-	if (is_linear_wrt(arg[0],var,a,b,contextptr) && !is_zero(a)){
+	if (lvarx(arg[0],var)==vecteur(1,var) && is_linear_wrt(arg[0],var,a,b,contextptr) && !is_zero(a)){ // (lvarx: seen at once, not by the derivative of 1+sin(x)^4*cos(x)^6)
 	  if (is_strictly_positive(a,contextptr))
 	    hyp=symb_superieur_egal(var,-b/a);
 	  if (is_strictly_positive(-a,contextptr))
@@ -3784,19 +3784,28 @@ namespace giac {
     for (unsigned i=0;i<v.size();++i) if (v[i].type!=_INT_) return false;
     const long a0=v.back().val<0?-(long)v.back().val:v.back().val,an=v.front().val<0?-(long)v.front().val:v.front().val;
     if (!a0 || a0>1000000L || an>1000000L) return false;
+    // for a root p/q in lowest terms, q-p divides f(1) and q+p divides f(-1): few pairs are left to try
+    // (720720*x^4+x+720720: 115,200 pairs with fractions)
+    long f1=0,fm=0;
+    for (unsigned i=0;i<v.size();++i){ f1+=v[i].val; fm=v[i].val-fm; }
+    vector<int> dq;
+    for (long q=1;q*q<=an;++q)
+      if (an%q==0){ dq.push_back(int(q)); dq.push_back(int(an/q)); }
     for (long p=1;p*p<=a0;++p){
       if (a0%p) continue;
+#ifdef COMPILE_FOR_STABILITY
+      control_c();
+#endif
+      if (ctrl_c || interrupted) return false;
       const long ps[2]={p,a0/p};
       for (int k=0;k<2;++k)
-        for (long q=1;q*q<=an;++q){
-          if (an%q) continue;
-          const long qs[2]={q,an/q};
-          for (int j=0;j<2;++j)
-            for (int sg=-1;sg<=1;sg+=2){
-              const gen c=gen(int(sg*ps[k]))/gen(int(qs[j]));
-              if (is_zero(horner(v,c))){ r=c; return true; }
-            }
-        }
+        for (unsigned j=0;j<dq.size();++j)
+          for (int sg=-1;sg<=1;sg+=2){
+            const long P=sg*ps[k],Q=dq[j];
+            if ((Q==P?f1:f1%(Q-P)) || (Q==-P?fm:fm%(Q+P))) continue;
+            const gen c=gen(int(P))/gen(int(Q));
+            if (is_zero(horner(v,c))){ r=c; return true; }
+          }
     }
     return false;
   }

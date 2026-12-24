@@ -3873,7 +3873,8 @@ namespace giac {
     static unsigned next;
     vecteur v(lidnt(s));
     for (unsigned i=0;i<v.size();++i)
-      v[i]=v[i]._IDNTptr->eval(1,v[i],contextptr);
+      if ((v[i]=v[i]._IDNTptr->eval(1,v[i],contextptr)).type==_VECT)
+	return sturmsign(s,false,contextptr); // (an assumption: == takes the intervals [-1,0] and [0,1] for the same)
     const gen key=makevecteur(s,v,angle_mode(contextptr));
     if (!seen)
       seen=new vecteur;
@@ -9929,6 +9930,10 @@ namespace giac {
       gen dd=no_context_evalf(d);
       gen nn=no_context_evalf(n);
       // if (d==dd && n==nn) return 1; // avoid infinite recursion?
+      if (nn.type==_EXT){ // no number: rdiv came back here without end, until the stack was full
+	stack_hit=ctrl_c=interrupted=true;
+	return plus_one;
+      }
       n=rdiv(nn,dd,context0); 
       d=plus_one;
       return dd;
@@ -9938,6 +9943,10 @@ namespace giac {
 	   ((n._CPLXptr->type==_DOUBLE_ ) || 
 	    ((n._CPLXptr+1)->type==_DOUBLE_ )) )
 	 ){
+      if (no_context_evalf(d).type==_EXT){ // (as above)
+	stack_hit=ctrl_c=interrupted=true;
+	return plus_one;
+      }
       gen nn=no_context_evalf(n);
       n=plus_one;
       d=rdiv(no_context_evalf(d),nn,context0); 
@@ -11237,6 +11246,11 @@ namespace giac {
 
   int giac_yyparse(void * scanner);
 
+  // (a function of its own: inlined, the compiler tested flags it had just changed and never made the call)
+  static void __attribute__((noinline)) i_is_variable(GIAC_CONTEXT){
+    i_sqrt_minus1(0,contextptr);
+  }
+
   static int try_parse(const string & s_orig,GIAC_CONTEXT){
     string s=s_orig;
     if (1 || abs_calc_mode(contextptr)!=38){
@@ -11297,7 +11311,7 @@ namespace giac {
       void * scanner;
       YY_BUFFER_STATE state=set_lexer_string(s,scanner,contextptr);
       if (xcas_mode(contextptr)==0 && try_parse_i(contextptr))
-	i_sqrt_minus1(0,contextptr);
+	i_is_variable(contextptr);
       dbg_printf("parse begin\n");
       res=giac_yyparse(scanner);
       dbg_printf("parse end\n");

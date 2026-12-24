@@ -1019,6 +1019,7 @@ namespace giac {
     I=asin(ratnormal(-(2*A*x+B)/sqrt(D,contextptr),contextptr),contextptr)/sqrt(-A,contextptr);
     return true;
   }
+  static bool sqrt_quadratic(const gen & e,const gen & x,const vecteur & rvar,gen & res,GIAC_CONTEXT);
 #endif
 
   static bool integrate_sqrt(gen & e,const gen & gen_x,const vecteur & rvar,gen & res,gen & remains_to_integrate,int intmode,GIAC_CONTEXT){ // x and a power
@@ -1097,11 +1098,25 @@ namespace giac {
 	  res=gensizeerr(contextptr);
 	  return true;
 	}
+#ifdef FLOWCE
+	const bool sum=!is_zero(alpha);
+#endif
 	alpha=integrate_rational(alpha/den,gen_x,remains_to_integrate,xvar,intmode,contextptr);
 	if (is_undef(alpha)){
 	  res=alpha;
 	  return true;
 	}
+#ifdef FLOWCE
+	// the root part alone, (sqrt(x^2+3x+3)-1)/x^2: the substitution below gave a huge answer or none
+	if (sum){
+	  const gen rt=symbolic(at_pow,makesequence(argument,fraction(1,2)));
+	  gen part;
+	  if (sqrt_quadratic(beta/den*rt,gen_x,makevecteur(gen_x,rt),part,contextptr)){
+	    res=alpha+part;
+	    return true;
+	  }
+	}
+#endif
 	/* Instead we should factor argument in den 
 	   FIXME in usual.cc diff of ln should expand * and / and rm abs
 	   write y=argument, P=beta
@@ -1273,6 +1288,13 @@ namespace giac {
 	if (lidnt(num1).empty() && is_quadratic_wrt(argument,gen_x,a,b,c,contextptr) && lidnt(makevecteur(a,b,c)).empty()
 	    && inv_sqrt_quadratic(a,b,c,sqrt(argument,contextptr),gen_x,J,contextptr)){
 	  res=alpha+num1*J;
+	  return true;
+	}
+	// a root that is never real: the substitution's factorization with i and roots used all the memory
+	if (!lidnt(num1).empty() && is_quadratic_wrt(argument,gen_x,a,b,c,contextptr) && lidnt(makevecteur(a,b,c)).empty()
+	    && is_strictly_positive(-a,contextptr) && is_strictly_positive(4*a*c-b*b,contextptr)){
+	  remains_to_integrate=remains_to_integrate+e;
+	  res=alpha;
 	  return true;
 	}
 #endif
@@ -2626,6 +2648,21 @@ namespace giac {
     return 1;
   }
   static bool genus_root(const gen & e,const gen & x,const vecteur & rvar,gen & res,gen & rem,GIAC_CONTEXT){
+    if (rvar.size()==4){ // a root, sin and cos: sin alone, or cos alone, if it can (sqrt(1+sin(x)^4*cos(x)^6))
+      for (int i=0;i<2;++i){
+	gen f;
+	for (int j=1;j<4;++j) if (rvar[j].is_symb_of_sommet(i?at_sin:at_cos)) f=rvar[j];
+	if (is_zero(f)) return false;
+	// even in the other one (in decimals first: the rewriting takes a second on the calculator)
+	const gen d=evalf_double(subst(e-subst(e,f,-f,false,contextptr),x,0.7,false,contextptr),1,contextptr);
+	if (d.type!=_DOUBLE_ || absdouble(d._DOUBLE_val)>1e-4) continue;
+	f=i?_trigcos(e,contextptr):_trigsin(e,contextptr);
+	vecteur v(1,x);
+	rlvarx(f,x,v);
+	if (v.size()==3 && genus_root(f,x,v,res,rem,contextptr)){ rem=e; return true; }
+      }
+      return false;
+    }
     const gen rt=(rvar.size()==3 && rvar[1].is_symb_of_sommet(at_pow))?rvar[1]:rvar.back(),tr=rvar.size()==3?(rt==rvar[1]?rvar[2]:rvar[1]):gen(0);
     if (rvar.size()<2 || rvar.size()>3 || !rt.is_symb_of_sommet(at_pow) || rt._SYMBptr->feuille.type!=_VECT || !is_sqrt_power(rt))
       return false;
@@ -2641,7 +2678,7 @@ namespace giac {
       const gen P1=subst(e/rt,u,t,false,contextptr);
       Q=subst(q,u,t,false,contextptr);
       if (contains(P1,x) || contains(Q,x)) return false;
-      if (!coeffs(Q,t,y,contextptr) || y.size()>8) return false;
+      if (!coeffs(Q,t,y,contextptr) || y.size()>13) return false;
       gen P0=ratnormal(P1*pow(Q,(kk._FRACptr->num.val+1)/2,contextptr),contextptr);
       if (rlvarx(P0,t).size()>1 || contains(_denom(P0,contextptr),t) || contains(_denom(Q,contextptr),t) || !coeffs(P0,t,N,contextptr)) return false;
       vecteur w(3,0); w[0]=1; w[2]=-1;
@@ -2697,7 +2734,23 @@ namespace giac {
     if (!is_zero(ratnormal(derive(f,x,contextptr),contextptr))) poly=true;
     return true;
   }
+  // R(x)*ln(q(x)) or R(x)*atan(q(x)), R and q rational, R with one pole p, simple, where the derivative of ln(q) or
+  // atan(q) has none: atan(x)/x, ln(x)/(x-1). An elementary integral needs R-c*(ln(q))' = B', B rational, for a constant c
+  // (Liouville), but the residue of the left side at p is not 0
+  static bool log_residue(const gen & e,const gen & x,GIAC_CONTEXT){
+    if (!has_op(e,*at_ln) && !has_op(e,*at_atan)) return false;
+    vecteur v(1,x); rlvarx(e,x,v);
+    if (v.size()!=2 || lidnt(e)!=vecteur(1,x)) return false;
+    const bool l=v[1].is_symb_of_sommet(at_ln);
+    if (!l && !v[1].is_symb_of_sommet(at_atan)) return false;
+    const gen R=ratnormal(e/v[1],contextptr);
+    gen a,b;
+    if (contains(R,v[1]) || !is_linear_wrt(_denom(R,contextptr),x,a,b,contextptr) || is_zero(a) || has_num_coeff(R)) return false;
+    const gen q=ratnormal(subst(v[1]._SYMBptr->feuille,x,-b/a,false,contextptr),contextptr);
+    return !is_undef(q) && !is_inf(q) && !is_zero(l?q:ratnormal(q*q+1,contextptr));
+  }
   bool trig_residue(const gen & e,const gen & x,GIAC_CONTEXT){
+    if (log_residue(e,x,contextptr)) return true;
     if (!angle_radian(contextptr)) return false;
     gen u; int m=0,n=0; bool poly=false;
     return trig_exps(e,x,1,u,m,n,poly,contextptr) && poly && (m==-1 || n==-1);
@@ -3428,6 +3481,8 @@ namespace giac {
   }
 
   gen integrate_gen(const gen & e,const gen & f,GIAC_CONTEXT){
+    if (angle_mode(contextptr) && e.type!=_VECT)
+      return _integrate(makesequence(e,f),contextptr);
     if (f.type!=_IDNT){
       identificateur x(" x");
       gen e1=subst(e,f,x,false,contextptr);
@@ -3477,6 +3532,31 @@ namespace giac {
     return limit(F,*x._IDNTptr,b,dir,contextptr);
   }
 #endif
+  // N(x)/D(x), D a polynomial with a zero p between a and b, N(p) not 0: the integral diverges (with an infinite
+  // bound the antiderivative's singularities are not looked for: 1/x^2 from -1 to inf was -1)
+  static __attribute__((noinline)) bool pole_inside(const gen & f,const gen & x,const gen & a,const gen & b,GIAC_CONTEXT){
+    const gen d=_denom(f,contextptr);
+    if (lidnt(d)!=vecteur(1,x) || lvarx(d,x)!=vecteur(1,x)) return false;
+    const vecteur s=solve(d,x,0,contextptr);
+    for (unsigned i=0;i<s.size();++i){
+      const gen p=evalf_double(s[i],1,contextptr);
+      if (p.type!=_DOUBLE_ || !is_strictly_positive((p-a)*(b-p),contextptr)) continue;
+      const gen y=evalf_double(subst(_numer(f,contextptr),x,p,false,contextptr),1,contextptr);
+      if (y.type==_DOUBLE_ && absdouble(y._DOUBLE_val)>1e-4) return true;
+    }
+    return false;
+  }
+  // two atan or more with a root under a root in F: sqrt(2-sqrt(2))
+  static bool nested_roots(const gen & F,const gen & x){
+    if (lop(F,at_atan).size()<2) return false;
+    const vecteur v=lop(F,at_pow);
+    for (unsigned i=0;i<v.size();++i){
+      const gen & f=v[i]._SYMBptr->feuille;
+      if (f.type==_VECT && f[1].type==_FRAC && !contains(f[0],x) && has_op(f[0],*at_pow))
+	return true;
+    }
+    return false;
+  }
   // the exact value tmp and the numeric one tmp2 agree (tol: what 32-bit floats add)
   static bool ck_agree(const gen & tmp,const gen & tmp2,double tol,GIAC_CONTEXT){
     return (tmp2.type!=_DOUBLE_ && tmp2.type!=_CPLX) ||
@@ -3544,6 +3624,9 @@ namespace giac {
     if (ck_agree(tmp,tmp2,tol,contextptr))
       return simplifier(exactvalue,contextptr);
 #endif
+    // the integrand is not real there (1/sqrt(x^2-6) from 0 to 1) and the formula is for where it is
+    if (tmp2.type==_CPLX && is_greater(abs(im(tmp2,contextptr),contextptr),1e-3*abs(tmp2,contextptr),contextptr))
+      return tmp2;
     LOGMSG << gettext("Error while checking exact value with approximate value, returning both!") << "\n";
     return makevecteur(exactvalue,tmp2);
   }
@@ -3612,6 +3695,23 @@ namespace giac {
     return res;
   }
 #endif
+  // e, not evaluated, for an angle unit k times larger: sin(u*k), asin(u)/k
+  static gen angle_unit(const gen & e,const gen & k,GIAC_CONTEXT){
+    if (e.type==_VECT){
+      vecteur v(*e._VECTptr);
+      for (unsigned i=0;i<v.size();++i) v[i]=angle_unit(v[i],k,contextptr);
+      return gen(v,e.subtype);
+    }
+    if (e.type!=_SYMB)
+      return e;
+    const unary_function_ptr & s=e._SYMBptr->sommet;
+    gen r=angle_unit(e._SYMBptr->feuille,k,contextptr);
+    if (s==at_sin || s==at_cos || s==at_tan)
+      r=ratnormal(r*k,contextptr);
+    r=symbolic(s,r);
+    r.subtype=e.subtype;
+    return s==at_asin || s==at_acos || s==at_atan?r/k:r;
+  }
   // "unary" version
   gen _integrate(const gen & args,GIAC_CONTEXT){
     if (complex_variables(contextptr))
@@ -3812,6 +3912,18 @@ namespace giac {
       v[1]=x;
       return intnum(gen(v,_SEQ__VECT),false,contextptr,true);
     }
+    if (angle_mode(contextptr)){ // degrees: the formulas, the limits at the bounds and the checks are for radians
+      const int mode=angle_mode(contextptr);
+      const gen k=angletorad(1,contextptr);
+      v[1]=x;
+      const gen orig=symbolic(at_integrate,gen(v,_SEQ__VECT));
+      if (s==4) v.push_back(at_assume); // (done above)
+      const gen w=angle_unit(gen(v,_SEQ__VECT),k,contextptr);
+      angle_mode(contextptr)=0;
+      const gen r=_integrate(w,contextptr);
+      angle_mode(contextptr)=mode;
+      return r.is_symb_of_sommet(at_integrate)?orig:angle_unit(r,inv(k,contextptr),contextptr);
+    }
     gen rem,borne_inf,borne_sup,res,v0orig,aorig,borig;
     if (s==4){
       if ( (has_num_coeff(v[0]) ||
@@ -3830,6 +3942,10 @@ namespace giac {
       borig=borne_sup=v[3];
       if (borne_inf==borne_sup)
 	return 0;
+#ifdef FLOWCE
+      if ((is_inf(borne_inf) || is_inf(borne_sup)) && pole_inside(v[0],x,borne_inf,borne_sup,contextptr))
+	return undef;
+#endif
       if (!is_inf(borne_inf) && !is_inf(borne_sup) && v[0].is_symb_of_sommet(at_integrate) && v[0]._SYMBptr->feuille.type==_VECT && v[0]._SYMBptr->feuille._VECTptr->size()==4){
 	// I(x) = integrate(h(y),y,g1(x),g2(x)) left: by parts, (x-c)I = 0 at both ends when g1 = g2 at one (the order swapped)
 	const vecteur w=*v[0]._SYMBptr->feuille._VECTptr;
@@ -4023,6 +4139,11 @@ namespace giac {
       return primitive + symbolic(at_integrate,makesequence(rem,x));
     }
     // here s==4
+#ifdef FLOWCE
+    // sqrt(x)/(x^4+1) from 0 to inf: the limit's fractions of nested roots grew until the choice of a root failed
+    if ((is_inf(borne_inf) || is_inf(borne_sup)) && nested_roots(primitive,x))
+      return symb_integrate(v0orig,x,aorig,borig);
+#endif
     bool ordonne=is_greater(borne_sup,borne_inf,contextptr);
     bool desordonne=false;
 #ifdef NO_STDEXCEPT
@@ -4334,6 +4455,10 @@ namespace giac {
     int maxerrpos;
     if (!tegral_util(f,x,a,b,i30,i30abs,err,contextptr))
       return false;
+    // odd about the middle: 0 without an error, whatever its poles (x/cos(x) from -2 to 2): the right half tells
+    const bool odd=is_exactly_zero(i30) && !is_exactly_zero(i30abs) && nmax>1;
+    if (odd && !tegral_util(f,x,a=(a+b)/2,b,i30,i30abs,err,contextptr))
+      return false;
     vecteur v(1,makevecteur(a,b,i30,i30abs,err));
     for (;int(v.size())<nmax;){
       // sum of errors, check for end
@@ -4353,6 +4478,7 @@ namespace giac {
       }
       value=i30;
       // minimal number of intervals added for int(frac(x),x,0,6.4)
+      if (odd) value=0.0;
       if (!is_undef(ERR) && is_greater(eps,ERR/I30ABS,contextptr)) 
 	return true;
       // cut interval at maxerrpos in 2 parts
