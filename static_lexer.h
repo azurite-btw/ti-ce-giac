@@ -17,13 +17,17 @@
 {"acsc",0,9,13},
 {"add",0| 1,9,13},
 {"add_autosimplify",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"additionally",0| 1,9,13},
+#endif
 //{"addr",0,9,13},
 //{"adjoint_matrix",0,9,13},
 {"affichage",0,9,13},
 //{"alg",0,9,13},
 //{"algsubs",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"algvar",0,9,13},
+#endif
 {"alog10",0,9,13},
 {"and",0| 1,33,13},
 //{"andsto",0 | 1,9,13},
@@ -33,14 +37,18 @@
 {"approx",0,9,13},
 //{"arclen",0,9,13},
 {"arg",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"array_sto",0| 1,9,13},
+#endif
 {"asc",0,9,13},
 {"asec",0,9,13},
 {"asin",0,9,13},
 {"asin2acos",0,9,13},
 {"asin2atan",0,9,13},
 {"asinh",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"assert",0,72,13},
+#endif
 {"assume",0| 1,9,13},
 {"atan",0,9,13},
 {"atan2",0,9,13},
@@ -66,10 +74,18 @@
 {"binomial",0,9,13},
 //{"binomial_cdf",0,9,13},
 //{"binomial_icdf",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"bitand",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"bitnot",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"bitor",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"bitxor",0,9,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"blockmatrix",0,9,13},
 #endif
@@ -78,7 +94,9 @@
 #ifdef WITH_SHEET
 {"boxwhisker",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"break",0,63,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"breakpoint",0| 1,9,13},
 #endif
@@ -92,8 +110,12 @@
 #ifndef NOTURTLE
 {"cap",0,89,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"cas_setup",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"cat",0,9,13},
+#endif
 //{"cauchyd",0,9,13},
 //{"cauchyd_cdf",0,9,13},
 //{"cauchyd_icdf",0,9,13},
@@ -185,7 +207,9 @@
 {"debug",0| 1,9,13},
 #endif
 //{"debug_infolevel",0,5,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"decrement",0| 1,9,13},
+#endif
 {"degree",0,9,13},
 {"del",0,89,13},
 {"delcols",0,9,13},
@@ -249,7 +273,9 @@
 {"epsilon2zero",0| 1,9,13},
 #endif
 {"equal2diff",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"equal2list",0,9,13},
+#endif
 //{"equation",0,9,13},
 //{"erf",0,9,13},
 //{"erfc",0,9,13},
@@ -258,7 +284,9 @@
 //{"euler_mac_laurin",0,9,13},
 {"eval",0| 1,9,13},
 {"eval_level",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"evalb",0| 1,9,13},
+#endif
 {"evalc",0,9,13},
 {"evalf",0,9,13},
 //{"evalm",0,9,13},
@@ -285,7 +313,9 @@
 //{"expovariate",0,9,13},
 {"expr",0,9,13},
 {"extend",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"f2nd",0,9,13},
+#endif
 //{"fMax",0,9,13},
 //{"fMin",0,9,13},
 {"factor",0,9,13},
@@ -300,7 +330,9 @@
 #endif
 //{"fft",0,9,13},
 //{"fft_mult_size",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"fill_rect",0,9,13},
+#endif
 //{"filter",0,9,13},
 //{"find",0,9,13},
 //{"findhelp",0| 1,9,13},
@@ -332,7 +364,9 @@
 //{"frobenius_norm",0,9,13},
 {"froot",0,9,13},
 {"fsolve",0| 1,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"function_diff",0,9,13},
+#endif
 {"fxnd",0,9,13},
 //{"galoisconj",0,9,13},
 //{"gammad",0,9,13},
@@ -341,7 +375,9 @@
 #ifdef WITH_QUAD
 {"gauss",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"gaussquad",0,9,13},
+#endif
 //{"gbasis",0,9,13},
 {"gcd",0,9,13},
 //{"genpoly",0,9,13},
@@ -350,9 +386,13 @@
 //{"geometric_icdf",0,9,13},
 {"getDenom",0,9,13},
 {"getNum",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"get_key",0,9,13},
+#endif
 {"get_pixel",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"getkey",0,9,13},
+#endif
 {"goto",0,89,13},
 {"grad",0| 1,9,13},
 //{"gramschmidt",0,9,13},
@@ -361,7 +401,9 @@
 {"hadamard",0,9,13},
 #endif
 {"halftan",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"halftan_hyp2exp",0,9,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"halt",0| 1,9,13},
 #endif
@@ -388,8 +430,12 @@
 {"ibpu",0,9,13},
 #endif
 {"ichinrem",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"ichrem",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"icontent",0,9,13},
+#endif
 {"id",0,9,13},
 {"idivis",0,9,13},
 {"idn",0,9,13},
@@ -407,14 +453,22 @@
 {"image",0,9,13},
 {"implicitdiff",0,9,13},
 //{"in_ideal",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"increment",0| 1,9,13},
+#endif
 {"indets",0,9,13},
 {"index",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"inferieur_strict_sort",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"input",0| 1,9,13},
+#endif
 {"insert",0,9,13},
 {"int",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"integer_format",0,9,13},
+#endif
 {"integrate",0| 1,9,13},
 {"interp",0,9,13},
 {"inv",0,9,13},
@@ -473,7 +527,9 @@
 {"leve_crayon",0,89,13},
 #endif
 //{"lgamma",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"lgcd",0,9,13},
+#endif
 {"lhs",0,9,13},
 {"limit",0| 1,9,13},
 //{"limite",0,9,13},
@@ -516,8 +572,12 @@
 {"makemat",0,9,13},
 #endif
 //{"makemod",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"makesuite",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"makevector",0,9,13},
+#endif
 {"map",0,9,13},
 //{"mat2list",0,9,13},
 {"matpow",0,9,13},
@@ -541,7 +601,9 @@
 {"mksa",0,9,13},
 #endif
 {"mods",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"monotonic",0,9,13},
+#endif
 #ifndef NOTURTLE
 {"montre_tortue",0,89,13},
 #endif
@@ -587,7 +649,9 @@
 #ifndef NOTURTLE
 {"pas_de_cote",0,89,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"pcar",0,9,13},
+#endif
 {"pcoeff",0,9,13},
 //{"periodic",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
@@ -607,14 +671,18 @@
 {"plotseq",0,9,13},
 #endif
 //{"pmin",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"pnt",0,9,13},
+#endif
 {"point",0,9,13},
 //{"poisson",0,9,13},
 //{"poisson_cdf",0,9,13},
 //{"poisson_icdf",0,9,13},
 {"polar2rectangular",0,9,13},
 {"polar_complex",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"poly2symb",0,9,13},
+#endif
 //{"polygamma",0,9,13},
 //{"polygon",0,9,13},
 #ifndef NOTURTLE
@@ -650,9 +718,13 @@
 {"preval",0,9,13},
 {"prevprime",0,9,13},
 {"primpart",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"print",0| 1,9,13},
+#endif
 //{"printf",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"printpow",0,9,13},
+#endif
 {"product",0| 1,9,13},
 //{"prog_eval_level",0,9,13},
 {"proot",0,9,13},
@@ -694,7 +766,9 @@
 {"random",0,9,13},
 //{"randpoisson",0,9,13},
 //{"randpoly",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"randrange",0,9,13},
+#endif
 //{"randstudentd",0,9,13},
 {"randvector",0,9,13},
 {"range",0,9,13},
@@ -736,7 +810,9 @@
 {"reverse",0,9,13},
 //{"reverse_rsolve",0,9,13},
 //{"revert",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"revlist",0,9,13},
+#endif
 //{"rgb",0,9,13},
 {"rhs",0,9,13},
 {"right",0,9,13},
@@ -794,7 +870,9 @@
 {"sinh",0,9,13},
 {"size",0,9,13},
 {"sizes",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"sleep",0,9,13},
+#endif
 {"smod",0,9,13},
 //{"snedecord",0,9,13},
 //{"snedecord_cdf",0,9,13},
@@ -838,7 +916,9 @@
 {"surd",0,9,13},
 //{"svd",0,9,13},
 //{"sylvester",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"symb2poly",0,9,13},
+#endif
 {"table",0,9,13},
 #ifdef WITH_SHEET
 #ifndef WITH_QUAD
@@ -901,12 +981,16 @@
 //{"uniformd_cdf",0,9,13},
 //{"uniformd_icdf",0,9,13},
 {"unit",0,22,13}, 
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"unquote",0,9,13},
+#endif
 //{"upper",0,9,13},
 #ifdef WITH_UNITS
 {"usimplify",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"valuation",0,9,13},
+#endif
 //{"vandermonde",0,9,13},
 #if defined WITH_SHEET || defined WITH_STATS
 {"variance",0,9,13},

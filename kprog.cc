@@ -1138,6 +1138,7 @@ namespace giac {
 	glob=clocg.type==_VECT && clocg._VECTptr->size()==2 && clocg._VECTptr->front().type==_VECT && clocg._VECTptr->front()._VECTptr->empty();
       }
     }
+#ifndef NO_PROGRAMS
     if (python_compat(contextptr) && (!cloc || glob) ){
       vecteur res1,non_decl,res3,res4,Newa=gen2vecteur(newa);
       for (int i=0;i<int(Newa.size());++i){
@@ -1189,6 +1190,7 @@ namespace giac {
 	  newc=symb_local(non_decl,newc,contextptr);
       }
     }
+#endif
     symbolic g=symbolic(at_program,makesequence(newa,b,newc));
     g=symbolic(at_sto,makesequence(g,d));
     if (warn)
@@ -1882,6 +1884,11 @@ namespace giac {
   define_unary_function_ptr5( at_when ,alias_at_when,&__when,_QUOTE_ARGUMENTS,true);
 
   // loop
+#ifdef NO_PROGRAMS
+  gen _for(const gen & args,const context * contextptr){
+    return gensizeerr(contextptr);
+  }
+#else
   string printasfor(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     if (feuille.type!=_VECT) 
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
@@ -2425,8 +2432,13 @@ namespace giac {
     return res==at_break?string2gen("breaked",false):res;
   }
 
+#endif
   static const char _for_s []="for";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2_index (143,__for,&_for,_for_s,0);
+#else
   static define_unary_function_eval2_index (143,__for,&_for,_for_s,&printasfor);
+#endif
   define_unary_function_ptr5( at_for ,alias_at_for,&__for,_QUOTE_ARGUMENTS,0);
 
   // returns level or -RAND_MAX on error
@@ -2624,6 +2636,11 @@ namespace giac {
     return true;
   }
   
+#ifdef NO_PROGRAMS
+  gen _local(const gen & args,const context * contextptr){
+    return gensizeerr(contextptr);
+  }
+#else
   static string printaslocal(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     if ( (feuille.type!=_VECT) || (feuille._VECTptr->size()!=2) )
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
@@ -2826,8 +2843,13 @@ namespace giac {
     return res;
   }
 
+#endif
   static const char _local_s []="local";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2_index (85,__local,&_local,_local_s,0);
+#else
   static define_unary_function_eval2_index (85,__local,&_local,_local_s,&printaslocal);
+#endif
   define_unary_function_ptr5( at_local ,alias_at_local,&__local,_QUOTE_ARGUMENTS,0);
 
   static string printasreturn(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
@@ -2837,6 +2859,11 @@ namespace giac {
   static define_unary_function_eval2_index (86,__return,&symb_return2,_return_s,&printasreturn);
   define_unary_function_ptr( at_return ,alias_at_return ,&__return);
 
+#ifdef NO_PROGRAMS
+  gen _try_catch(const gen & args,const context * contextptr){
+    return gensizeerr(contextptr);
+  }
+#else
   static string printastry_catch(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     if ( (feuille.type!=_VECT) || (feuille._VECTptr->size()<3) )
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
@@ -2959,8 +2986,13 @@ namespace giac {
     increment_instruction(args._VECTptr->back(),contextptr);
     return res;
   }
+#endif
   static const char _try_catch_s []="try_catch";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2_index (177,__try_catch,&_try_catch,_try_catch_s,0);
+#else
   static define_unary_function_eval2_index (177,__try_catch,&_try_catch,_try_catch_s,&printastry_catch);
+#endif
   define_unary_function_ptr5( at_try_catch ,alias_at_try_catch,&__try_catch,_QUOTE_ARGUMENTS,0);
 
   static gen feuille_(const gen & g,const gen & interval,GIAC_CONTEXT){

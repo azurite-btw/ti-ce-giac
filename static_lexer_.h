@@ -17,13 +17,17 @@ at_acot,
 at_acsc,
 at_add,
 at_add_autosimplify,
+#ifdef RELEASE
 at_additionally,
+#endif
 //at_addr,
 //at_adjoint_matrix,
 at_display,
 //at_alg,
 //at_algsubs,
+#ifdef RELEASE
 at_algvar,
+#endif
 at_alog10,
 at_and,
 // at_andsto,
@@ -33,14 +37,18 @@ at_apply,
 at_approx,
 //at_arclen,
 at_arg,
+#ifdef RELEASE
 at_array_sto,
+#endif
 at_asc,
 at_asec,
 at_asin,
 at_asin2acos,
 at_asin2atan,
 at_asinh,
+#ifdef RELEASE
 at_giac_assert,
+#endif
 at_assume,
 at_atan,
 at_atan2,
@@ -66,10 +74,18 @@ at_binprint,
 at_binomial,
 //at_binomial_cdf,
 //at_binomial_icdf,
+#ifdef RELEASE
 at_bitand,
+#endif
+#ifdef RELEASE
 at_bitnot,
+#endif
+#ifdef RELEASE
 at_bitor,
+#endif
+#ifdef RELEASE
 at_bitxor,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_blockmatrix,
 #endif
@@ -78,7 +94,9 @@ at_bounded_function,
 #ifdef WITH_SHEET
 at_moustache,
 #endif
+#ifdef RELEASE
 at_break,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_breakpoint,
 #endif
@@ -92,8 +110,12 @@ at_canonical_form,
 #ifndef NOTURTLE
 at_cap,
 #endif
+#ifdef RELEASE
 at_cas_setup,
+#endif
+#ifdef RELEASE
 at_cat,
+#endif
 //at_cauchyd,
 //at_cauchyd_cdf,
 //at_cauchyd_icdf,
@@ -185,7 +207,9 @@ at_csolve,
 at_debug,
 #endif
 //at_debug_infolevel,
+#ifdef RELEASE
 at_decrement,
+#endif
 at_degree,
 at_del,
 at_delcols,
@@ -249,7 +273,9 @@ at_eigenvects,
 at_epsilon2zero,
 #endif
 at_equal2diff,
+#ifdef RELEASE
 at_equal2list,
+#endif
 //at_equation,
 //at_erf,
 //at_erfc,
@@ -258,7 +284,9 @@ at_euler,
 //at_euler_mac_laurin,
 at_eval,
 at_eval_level,
+#ifdef RELEASE
 at_evalb,
+#endif
 at_evalc,
 at_evalf,
 //at_evalm,
@@ -285,7 +313,9 @@ at_exponential_regression_plot,
 //at_randexp,
 at_expr,
 at_extend,
+#ifdef RELEASE
 at_f2nd,
+#endif
 //at_fMax,
 //at_fMin,
 at_factor,
@@ -300,7 +330,9 @@ at_fcoeff,
 #endif
 //at_fft,
 //at_fft_mult_size,
+#ifdef RELEASE
 at_fill_rect,
+#endif
 //at_filter,
 //at_find,
 //at_findhelp,
@@ -332,7 +364,9 @@ at_frac,
 //at_frobenius_norm,
 at_froot,
 at_fsolve,
+#ifdef RELEASE
 at_function_diff,
+#endif
 at_fxnd,
 //at_galoisconj,
 //at_gammad,
@@ -341,7 +375,9 @@ at_fxnd,
 #ifdef WITH_QUAD
 at_gauss,
 #endif
+#ifdef RELEASE
 at_gaussquad,
+#endif
 //at_gbasis,
 at_gcd,
 //at_genpoly,
@@ -350,9 +386,13 @@ at_gcd,
 //at_geometric_icdf,
 at_getDenom,
 at_getNum,
+#ifdef RELEASE
 at_getKey,
+#endif
 at_get_pixel,
+#ifdef RELEASE
 at_getKey,
+#endif
 at_goto,
 at_diff, // grad(f,[x,y]) is diff(f,[x,y]) (_grad: 1.2 KB, its coordinates option)
 //at_gramschmidt,
@@ -361,7 +401,9 @@ at_diff, // grad(f,[x,y]) is diff(f,[x,y]) (_grad: 1.2 KB, its coordinates optio
 at_hadamard,
 #endif
 at_halftan,
+#ifdef RELEASE
 at_halftan_hyp2exp,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_halt,
 #endif
@@ -388,8 +430,12 @@ at_ibpdv,
 at_ibpu,
 #endif
 at_ichinrem,
+#ifdef RELEASE
 at_ichrem,
+#endif
+#ifdef RELEASE
 at_icontent,
+#endif
 at_id,
 at_idivis,
 at_idn,
@@ -407,14 +453,22 @@ at_imag,
 at_image,
 at_implicitdiff,
 //at_in_ideal,
+#ifdef RELEASE
 at_increment,
+#endif
 at_indets,
 at_index,
+#ifdef RELEASE
 at_inferieur_strict_sort,
+#endif
+#ifdef RELEASE
 at_input,
+#endif
 at_insert,
 at_int,
+#ifdef RELEASE
 at_integer_format,
+#endif
 at_integrate,
 at_interp,
 at_inv,
@@ -473,7 +527,9 @@ at_length,
 at_leve_crayon,
 #endif
 //at_lgamma,
+#ifdef RELEASE
 at_lgcd,
+#endif
 at_lhs,
 at_limit,
 //at_limite,
@@ -516,8 +572,12 @@ at_makelist,
 at_makemat,
 #endif
 //at_makemod,
+#ifdef RELEASE
 at_makesuite,
+#endif
+#ifdef RELEASE
 at_makevector,
+#endif
 at_map,
 //at_mat2list,
 at_matpow,
@@ -541,7 +601,9 @@ at_min,
 at_mksa,
 #endif
 at_mods,
+#ifdef RELEASE
 at_monotonic,
+#endif
 #ifndef NOTURTLE
 at_montre_tortue,
 #endif
@@ -587,7 +649,9 @@ at_partfrac,
 #ifndef NOTURTLE
 at_pas_de_cote,
 #endif
+#ifdef RELEASE
 at_pcar,
+#endif
 at_pcoeff,
 //at_periodic,
 #ifdef RELEASE // (typed only, not in FlowCE)
@@ -607,14 +671,18 @@ at_plotpolar,
 at_plotseq,
 #endif
 //at_pmin,
+#ifdef RELEASE
 at_pnt,
+#endif
 at_point,
 //at_poisson,
 //at_poisson_cdf,
 //at_poisson_icdf,
 at_polar2rectangular,
 at_polar_complex,
+#ifdef RELEASE
 at_poly2symb,
+#endif
 //at_polygamma,
 //at_polygon,
 #ifndef NOTURTLE
@@ -650,9 +718,13 @@ at_prepend,
 at_preval,
 at_prevprime,
 at_primpart,
+#ifdef RELEASE
 at_print,
+#endif
 //at_printf,
+#ifdef RELEASE
 at_printpow,
+#endif
 at_product,
 //at_prog_eval_level,
 at_proot,
@@ -694,7 +766,9 @@ at_randnormald,
 at_random,
 //at_randpoisson,
 //at_randpoly,
+#ifdef RELEASE
 at_randrange,
+#endif
 //at_randstudentd,
 at_randvector,
 at_range,
@@ -736,7 +810,9 @@ at_resultant,
 at_reverse,
 //at_reverse_rsolve,
 //at_revert,
+#ifdef RELEASE
 at_revlist,
+#endif
 //at_rgb,
 at_rhs,
 at_right,
@@ -794,7 +870,9 @@ at_sincos,
 at_sinh,
 at_size,
 at_sizes,
+#ifdef RELEASE
 at_sleep,
+#endif
 at_smod,
 //at_snedecord,
 //at_snedecord_cdf,
@@ -838,7 +916,9 @@ at_suppress,
 at_surd,
 //at_svd,
 //at_sylvester,
+#ifdef RELEASE
 at_symb2poly,
+#endif
 at_table,
 #ifdef WITH_SHEET
 #ifndef WITH_QUAD
@@ -901,12 +981,16 @@ at_unapply,
 //at_uniformd_cdf,
 //at_uniformd_icdf,
 at_unit,
+#ifdef RELEASE
 at_unquote,
+#endif
 //at_upper,
 #ifdef WITH_UNITS
 at_usimplify,
 #endif
+#ifdef RELEASE
 at_valuation,
+#endif
 //at_vandermonde,
 #if defined WITH_SHEET || defined WITH_STATS
 at_variance,

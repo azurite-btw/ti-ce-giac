@@ -14,40 +14,59 @@
       //{"DOM_STRING"                ,0, _STRNG, _INT_TYPE, T_TYPE_ID},
       //{"DOM_SYMBOLIC"              ,0, _SYMB, _INT_TYPE, T_TYPE_ID},
       //{"DOM_int"                  ,0,  _INT_, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"ELSE",0,0,0,T_ELSE},
       {"END",0,0,0,T_BLOC_END},
+#endif
       {"False",1,0,_INT_BOOLEAN,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"IFERR",0,0,0,T_IFERR},
+#endif
       //{"Nary"         ,1,_NARY_OPERATOR , _INT_MUPADOPERATOR ,T_NUMBER},
       //{"Postfix"         ,1,_POSTFIX_OPERATOR , _INT_MUPADOPERATOR ,T_NUMBER},
       //{"Prefix"         ,1,_PREFIX_OPERATOR , _INT_MUPADOPERATOR ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"THEN",0,0,0,T_THEN},
+#endif
       {"True",1,1,_INT_BOOLEAN,T_NUMBER},
       {"adaptive"         ,1,_ADAPTIVE , _INT_PLOT ,T_NUMBER},
       {"algebraic"              ,0, _SYMB, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"alors",0,0,0,T_THEN},
+#endif
       {"args",1,0,0,T_ARGS},
       //{"axes"         ,1,_AXES , _INT_PLOT ,T_NUMBER},
       //{"bareiss"         ,1, _BAREISS, _INT_SOLVER,T_NUMBER},
       {"base"         ,1,_BASE , _INT_MAPLECONVERSION ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"begin",0,0,0,T_BLOC_BEGIN},
+#endif
       {"bisection_solver"         ,1, _BISECTION_SOLVER, _INT_SOLVER,T_NUMBER},
       {"black"         ,1, _BLACK, _INT_COLOR ,T_NUMBER},
       //{"blanc"         ,1, _WHITE, _INT_COLOR ,T_NUMBER},
       //{"bleu"         ,1, _BLUE, _INT_COLOR ,T_NUMBER},
       {"blue"         ,1, _BLUE, _INT_COLOR ,T_NUMBER},
       {"brent_solver"         ,1, _BRENT_SOLVER, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"by",1,0,0,T_BY},
       {"case",0,0,0,T_CASE},
       {"catch",0,0,0,T_CATCH},
+#endif
       {"confrac"         ,1,_CONFRAC , _INT_MAPLECONVERSION ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"continue",0,0,0,T_CONTINUE},
+#endif
       {"cyan"         ,1, _CYAN, _INT_COLOR ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"de",0,0,0,T_FROM},
       {"default",1,0,0,T_DEFAULT},
+#endif
       {"dnewton_solver"         ,1, _DNEWTON_SOLVER, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"do",0,2,0,T_DO},
+#endif
       {"double"               ,0, _DOUBLE_, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"downto",0,-1,0,T_TO},
       {"elif",0,0,0,T_ELIF},
       {"else",0,0,0,T_ELSE},
@@ -60,32 +79,43 @@
       {"end_while",0,2,0,T_BLOC_END},
       {"endfunc",0,3,0,T_BLOC_END},
       {"esac",0,0,0,T_ENDCASE},
+#endif
       {"expln"         ,1,_EXPLN , _INT_MAPLECONVERSION ,T_NUMBER},
       {"expression"         ,0, _SYMBOL, _INT_TYPE ,T_TYPE_ID},
       //{"faddeev"         ,1, _FADEEV, _INT_SOLVER,T_NUMBER},
       //{"fadeev"         ,1, _FADEEV, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"faire",0,2,0,T_DO},
+#endif
       {"false",1,0,_INT_BOOLEAN,T_NUMBER},
       {"falsepos_solver"         ,1, _FALSEPOS_SOLVER, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"ffaire",0,2,0,T_BLOC_END},
       {"ffonction",0,3,0,T_BLOC_END},
       {"ffunction",0,3,0,T_BLOC_END},
       {"fi",0,4,0,T_BLOC_END},
+#endif
       {"filled"         ,1, _FILL_POLYGON, _INT_COLOR ,T_NUMBER},
       {"float"                ,0, _DOUBLE_, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"fonction",0,0,0,T_PROC},
       {"for",0,0,0,T_FOR},
       {"fpour",0,2,0,T_BLOC_END},
       {"from",0,0,0,T_FROM},
       {"fsi",0,4,0,T_BLOC_END},
       {"ftantque",0,8,0,T_BLOC_END},
+#endif
       {"fullparfrac"         ,1,_FULLPARFRAC , _INT_MAPLECONVERSION ,T_NUMBER},
       {"func"                ,0, _FUNC, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"function",0,0,0,T_PROC},
+#endif
       //{"gauss15"         ,1, _GAUSS15, _INT_SOLVER,T_NUMBER},
       //{"gl_x"       ,1,_GL_X , _INT_PLOT ,T_NUMBER},
       //{"gl_y"       ,1,_GL_Y , _INT_PLOT ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"global",0,1,0,T_LOCAL},
+#endif
       //{"golub_reinsch_decomp"         ,1, _GOLUB_REINSCH_DECOMP, _INT_SOLVER,T_NUMBER},
       //{"golub_reinsch_mod_decomp"         ,1, _GOLUB_REINSCH_MOD_DECOMP, _INT_SOLVER,T_NUMBER},
       {"green"         ,1, _GREEN, _INT_COLOR ,T_NUMBER},
@@ -94,13 +124,17 @@
       //{"hybrids_solver"         ,1, _HYBRIDS_SOLVER, _INT_SOLVER,T_NUMBER},
       //{"hybridsj_solver"         ,1, _HYBRIDSJ_SOLVER, _INT_SOLVER,T_NUMBER},
       {"identifier"            ,0, _IDNT, _INT_TYPE, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"if",0,0,0,T_IF},
+#endif
       {"in",0,0,0,T_IN},
       {"integer"               ,0, _ZINT, _INT_TYPE, T_TYPE_ID},
       {"intersect",0,0,0,T_INTERSECT},
       //{"jacobi_decomp"         ,1, _JACOBI_DECOMP, _INT_SOLVER,T_NUMBER},
       //{"jaune"         ,1, _YELLOW, _INT_COLOR ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"jusque",0,1,0,T_TO},
+#endif
       {"keep_pivot"         ,1, _KEEP_PIVOT, _INT_SOLVER,T_NUMBER},
       //{"left_rectangle"         ,1, _RECTANGLE_GAUCHE, _INT_SOLVER,T_NUMBER},
       {"line_width_2"         ,1, _LINE_WIDTH_2 , _INT_COLOR ,T_NUMBER},
@@ -110,7 +144,9 @@
       //{"line_width_6"         ,1, _LINE_WIDTH_6 , _INT_COLOR ,T_NUMBER},
       //{"line_width_7"         ,1, _LINE_WIDTH_7 , _INT_COLOR ,T_NUMBER},
       //{"line_width_8"         ,1, _LINE_WIDTH_8 , _INT_COLOR ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"local",0,0,0,T_LOCAL},
+#endif
       {"magenta"         ,1, _MAGENTA, _INT_COLOR ,T_NUMBER},
       {"middle_point"         ,1, _POINT_MILIEU, _INT_SOLVER,T_NUMBER},
       //{"minor_det"         ,1, _MINOR_DET, _INT_SOLVER,T_NUMBER},
@@ -119,23 +155,31 @@
       {"negint"               ,0, _NEGINT, _INT_MAPLECONVERSION, T_TYPE_ID},
       {"newton_solver"         ,1, _NEWTON_SOLVER, _INT_SOLVER,T_NUMBER},
       //{"newtonj_solver"         ,1, _NEWTONJ_SOLVER, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"next",0,0,0,T_CONTINUE},
+#endif
       //{"noir"         ,1, _BLACK, _INT_COLOR ,T_NUMBER},
       {"nonnegint"               ,0, _NONNEGINT, _INT_MAPLECONVERSION, T_TYPE_ID},
       {"nonposint"               ,0, _NONPOSINT, _INT_MAPLECONVERSION, T_TYPE_ID},
       //{"nstep"         ,1, _NSTEP , _INT_PLOT ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"od",0,9,0,T_BLOC_END},
       {"of",0,0,0,T_OF},
       {"otherwise",0,0,0,T_DEFAULT},
+#endif
       {"parfrac"         ,1,_PARFRAC , _INT_MAPLECONVERSION ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"pas",0,0,0,T_BY},
+#endif
       //{"plex"         ,1,_PLEX_ORDER , _INT_GROEBNER ,T_NUMBER},
       {"plus_point"         ,1, _POINT_PLUS , _INT_COLOR ,T_NUMBER},
       {"point_milieu"         ,1, _POINT_MILIEU, _INT_SOLVER,T_NUMBER},
       {"polynom"         ,0,_POLY1__VECT , _INT_MAPLECONVERSION ,T_TYPE_ID},
       {"posint"               ,0, _POSINT, _INT_MAPLECONVERSION, T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"pour",0,0,0,T_FOR},
       {"proc",0,0,0,T_PROC},
+#endif
       //{"quadrant1"         ,1, _QUADRANT1 , _INT_COLOR ,T_NUMBER},
       //{"quadrant2"         ,1, _QUADRANT2 , _INT_COLOR ,T_NUMBER},
       //{"quadrant3"         ,1, _QUADRANT3 , _INT_COLOR ,T_NUMBER},
@@ -147,8 +191,10 @@
       {"red"         ,1, _RED, _INT_COLOR ,T_NUMBER},
       //{"rempli"         ,1, _FILL_POLYGON , _INT_COLOR ,T_NUMBER},
       //{"resolution"         ,1,_RESOLUTION , _INT_PLOT ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"retourne",0,0,0,T_RETURN},
       {"return",0,0,0,T_RETURN},
+#endif
       //{"revlex"         ,1,_REVLEX_ORDER , _INT_GROEBNER ,T_NUMBER},
       //{"rhombus_point"         ,1, _POINT_LOSANGE , _INT_COLOR ,T_NUMBER},
       //{"right_rectangle"         ,1, _RECTANGLE_DROIT, _INT_SOLVER,T_NUMBER},
@@ -158,34 +204,50 @@
       //{"rur"         ,1,_RUR_REVLEX , _INT_GROEBNER ,T_NUMBER},
       {"secant_solver"         ,1, _SECANT_SOLVER, _INT_SOLVER,T_NUMBER},
       {"set"         ,0,_SET__VECT , _INT_MAPLECONVERSION ,T_TYPE_ID},
+#ifndef NO_PROGRAMS
       {"si",0,0,0,T_IF},
+#endif
       {"simpson"         ,1, _SIMPSON, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"sinon",0,0,0,T_ELSE},
+#endif
       //{"square_point"         ,1, _POINT_CARRE  , _INT_COLOR ,T_NUMBER},
       //{"star_point"         ,1, _POINT_ETOILE , _INT_COLOR ,T_NUMBER},
       //{"steffenson_solver"         ,1, _STEFFENSON_SOLVER, _INT_SOLVER,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"step",0,0,0,T_BY},
       {"switch",0,0,0,T_SWITCH},
       {"tantque",0,0,0,T_WHILE},
+#endif
       //{"tdeg"         ,1,_TDEG_ORDER , _INT_GROEBNER ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"then",0,0,0,T_THEN},
       {"to",0,1,0,T_TO},
+#endif
       {"trapeze"         ,1, _TRAPEZE, _INT_SOLVER,T_NUMBER},
       {"trapezoid"         ,1, _TRAPEZE, _INT_SOLVER,T_NUMBER},
       //{"triangle_point"         ,1, _POINT_TRIANGLE , _INT_COLOR ,T_NUMBER},
       {"trig"         ,1,_TRIG , _INT_MAPLECONVERSION ,T_NUMBER},
       {"true",1,1,_INT_BOOLEAN,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"try",0,0,0,T_TRY},
       {"try_catch",0,0,0,T_TRY_CATCH},
+#endif
       {"tstep"         ,1, _TSTEP , _INT_PLOT ,T_NUMBER},
       {"unfactored"         ,1, _UNFACTORED, _INT_SOLVER,T_NUMBER},
       {"union",0,0,0,T_UNION},
+#ifndef NO_PROGRAMS
       {"until",0,0,0,T_UNTIL},
+#endif
       //{"ustep"         ,1, _USTEP , _INT_PLOT ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"var",0,0,0,T_LOCAL},
+#endif
       //{"vert"         ,1, _GREEN, _INT_COLOR ,T_NUMBER},
       //{"vstep"         ,1, _VSTEP , _INT_PLOT ,T_NUMBER},
+#ifndef NO_PROGRAMS
       {"while",0,0,0,T_WHILE},
+#endif
       {"white"         ,1, _WHITE, _INT_COLOR ,T_NUMBER},
       {"xstep"         ,1, _XSTEP , _INT_PLOT ,T_NUMBER},
       {"yellow"         ,1, _YELLOW, _INT_COLOR ,T_NUMBER},

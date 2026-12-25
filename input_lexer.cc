@@ -2594,17 +2594,29 @@ YY_RULE_SETUP
 case 215:
 YY_RULE_SETUP
 #line 414 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_throw,1); return T_RETURN;
+#endif
 	YY_BREAK
 case 216:
 YY_RULE_SETUP
 #line 415 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_for,4); return T_FOR;
+#endif
 	YY_BREAK
 case 217:
 YY_RULE_SETUP
 #line 416 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_ifte,3); return T_IF;
+#endif
 	YY_BREAK
 case 218:
 YY_RULE_SETUP
@@ -2644,7 +2656,11 @@ YY_RULE_SETUP
 case 225:
 YY_RULE_SETUP
 #line 424 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 (*yylval)=2; index_status(yyextra)=0; return T_LOCAL;
+#endif
 	YY_BREAK
 case 226:
 YY_RULE_SETUP
@@ -2654,17 +2670,29 @@ YY_RULE_SETUP
 case 227:
 YY_RULE_SETUP
 #line 426 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 (*yylval) = gen(at_for,1) ; index_status(yyextra)=0; return T_REPEAT;
+#endif
 	YY_BREAK
 case 228:
 YY_RULE_SETUP
 #line 427 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 (*yylval) = gen(at_return,1) ; index_status(yyextra)=0; return T_RETURN;
+#endif
 	YY_BREAK
 case 229:
 YY_RULE_SETUP
 #line 428 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 (*yylval) = gen(at_return,1) ; index_status(yyextra)=0; return T_RETURN;
+#endif
 	YY_BREAK
 case 230:
 YY_RULE_SETUP
@@ -2689,17 +2717,29 @@ YY_RULE_SETUP
 case 234:
 YY_RULE_SETUP
 #line 433 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_for,4);  if (xcas_mode(yyextra)!=0) return T_MUPMAP_WHILE; return T_WHILE;
+#endif
 	YY_BREAK
 case 235:
 YY_RULE_SETUP
 #line 434 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_for,4); return T_DO; /* must be here for DO ... END loop */
+#endif
 	YY_BREAK
 case 236:
 YY_RULE_SETUP
 #line 435 "input_lexer.ll"
+#ifdef NO_PROGRAMS
+index_status(yyextra)=1; return find_or_make_symbol(yytext,(*yylval),yyscanner,true,yyextra);
+#else
 index_status(yyextra)=0; (*yylval)=gen(at_for,4); return T_DO; /* must be here for DO ... END loop */
+#endif
 	YY_BREAK
 case 237:
 YY_RULE_SETUP
