@@ -4756,10 +4756,10 @@ namespace giac {
 	  gen decal=polynome(gen(0,k),f_it->fact.dim-1);
 	  v=taylor(v,decal);
 	  poly12polynome(v,1,pcur,f_it->fact.dim);
-	  pcur=gcd(pcur,p);
+	  pcur=gcd(pcur,it->fact);
 	}
 	else
-	  pcur=gcd(f_it->fact,p);
+	  pcur=gcd(f_it->fact,it->fact); // (not with p: a factor of another multiplicity came in again)
         //dbg_printf("cfactor after gcd\n");
 	an=rdiv(an,pow(pcur.coord.front().value,gen(mult),context0),context0);
 	vectpoly tmpv;

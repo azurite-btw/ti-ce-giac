@@ -1990,7 +1990,7 @@ namespace giac {
 	      factorization f; gen an,extra_div; bool has_nthroot=false;
 	      if ((isolate_mode & 1) && cfactor(p,an,f,true,extra_div) && f.size()>1){
 		for (unsigned i=0;i<f.size();++i){
-		  if (f[i].fact.lexsorted_degree()==1){
+		  if (f[i].fact.lexsorted_degree()==1 && f[i].fact.valuation(0)==0){ // (x itself, of x^5-x, is no root to rotate)
 		    it=f[i].fact.coord.begin(),itend=f[i].fact.coord.end();
 		    p1=Tnextcoeff<gen>(it,itend);
 		    p2=Tnextcoeff<gen>(it,itend);

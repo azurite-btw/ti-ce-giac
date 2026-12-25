@@ -4882,7 +4882,7 @@ namespace giac {
 	return symb_superieur_strict(va.front()+vb.front(),va.back()+vb.back());
       }
     }
-    if (ib)
+    if (ib && !ia) // (two of different kinds, (x>=2)+(x<5): b+a would come back here for ever)
       return b+a;
     if (a.is_interval()){
       gen & f=a._SYMBptr->feuille;
