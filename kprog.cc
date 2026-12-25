@@ -234,18 +234,29 @@ namespace giac {
   }
 
   static void increment_instruction(const const_iterateur & it0,const const_iterateur & itend,debug_struct * dbgptr){
+#ifdef NO_PROGRAMS
+    (void)it0;
+#else
     const_iterateur it=it0;
     for (;it!=itend;++it)
       increment_instruction(*it,dbgptr);
+#endif // NO_PROGRAMS
   }
 
   void increment_instruction(const vecteur & v,debug_struct * dbgptr){
+#ifdef NO_PROGRAMS
+    (void)v;
+#else
     const_iterateur it=v.begin(),itend=v.end();
     for (;it!=itend;++it)
       increment_instruction(*it,dbgptr);
+#endif // NO_PROGRAMS
   }
 
   void increment_instruction(const gen & arg,debug_struct * dbgptr){
+#ifdef NO_PROGRAMS
+    (void)arg;
+#else
     // cerr << debug_ptr(contextptr)->current_instruction << " " << arg <<"\n";
     ++dbgptr->current_instruction;
     if (arg.type!=_SYMB)
@@ -281,6 +292,7 @@ namespace giac {
       increment_instruction(f._VECTptr->front(),dbgptr);
       increment_instruction(f._VECTptr->back(),dbgptr);
     }
+#endif // NO_PROGRAMS
   }
 
   void increment_instruction(const gen & arg,GIAC_CONTEXT){
@@ -653,6 +665,9 @@ namespace giac {
     return symbolic(at_check_type,args);
   }
   gen _check_type(const gen & args,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return gensizeerr(contextptr);
+#else
     if ( args.type==_STRNG &&  args.subtype==-1) return  args;
     if (args.type!=_VECT)
       return symb_check_type(args,contextptr);
@@ -689,6 +704,7 @@ namespace giac {
 	return res;
     }
     return gentypeerr(gettext("Argument should be of type ")+print_the_type(args._VECTptr->front().val,contextptr));
+#endif // NO_PROGRAMS
   }
   static const char _check_type_s []="check_type";
   static define_unary_function_eval2_index (118,__check_type,&symb_check_type,_check_type_s,&printascheck_type);
@@ -933,6 +949,7 @@ namespace giac {
 	LOGMSG << gettext("Invalid argument name ") << *it << gettext(". You should use ") << it->_SYMBptr->feuille._VECTptr->front() << gettext(" instead, even if the argument should be of type function") << "\n";
 	*it=it->_SYMBptr->feuille._VECTptr->front();
       }
+#ifndef NO_PROGRAMS
       if (it->is_symb_of_sommet(at_deuxpoints)){
 	gen theid=it->_SYMBptr->feuille[0];
 	gen egal=0;
@@ -1012,6 +1029,7 @@ namespace giac {
 	  continue;
 	}
       }
+#endif // NO_PROGRAMS
       if (it->type!=_IDNT && it->type!=_CPLX){
 	v1.push_back(*it);
 	string s=gen2string(*it);
@@ -1095,6 +1113,9 @@ namespace giac {
 	 }
        }
     }
+#ifdef NO_PROGRAMS
+    vecteur newcsto,newc1,newc2;
+#else
     vecteur newcsto(lop(c,at_sto)),newc1,newc2;
     for (size_t i=0;i<newcsto.size();++i){
       gen var=newcsto[i]._SYMBptr->feuille[1];
@@ -1114,6 +1135,7 @@ namespace giac {
 	newc2.push_back(identificateur(mkvalid(var._FUNCptr->ptr()->print(contextptr))+"_rep"));
       }
     }
+#endif // NO_PROGRAMS
     newcsto=gen2vecteur(a);
     for (size_t i=0;i<newcsto.size();++i){
       gen var=newcsto[i];
@@ -1534,6 +1556,7 @@ namespace giac {
   gen symb_return2(const gen & arg,GIAC_CONTEXT){
     return gen(symbolic(at_return,arg));
   }
+#ifndef NO_PROGRAMS
   static string printasbloc(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     if ( feuille.type!=_VECT || feuille._VECTptr->empty() )
       return "{"+feuille.print(contextptr)+";}";
@@ -1573,6 +1596,7 @@ namespace giac {
     return res;
 #endif
   }
+#endif // NO_PROGRAMS
   gen symb_bloc(const gen & args){
     if (args.type!=_VECT)
       return args;
@@ -1582,6 +1606,9 @@ namespace giac {
     return symbolic(at_bloc,a);
   }
   gen _bloc(const gen & prog,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return gensizeerr(contextptr);
+#else
     if ( prog.type==_STRNG &&  prog.subtype==-1) return  prog;
     gen res,label;
     bool findlabel=false;
@@ -1642,13 +1669,21 @@ namespace giac {
       }
     }
     return res;
+#endif // NO_PROGRAMS
   }
   static const char _bloc_s []="bloc";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2_index (145,__bloc,&_bloc,_bloc_s,0);
+#else
   static define_unary_function_eval2_index (145,__bloc,&_bloc,_bloc_s,&printasbloc);
+#endif // NO_PROGRAMS
   define_unary_function_ptr5( at_bloc ,alias_at_bloc,&__bloc,_QUOTE_ARGUMENTS,0);
 
   // test
   string printasifte(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return string(sommetstr)+('('+feuille.print(contextptr)+')');
+#else
     if ( (feuille.type!=_VECT) || (feuille._VECTptr->size()!=3) )
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
     const_iterateur it=feuille._VECTptr->begin();//,itend=feuille._VECTptr->end();
@@ -1702,6 +1737,7 @@ namespace giac {
       res +=" ";
     return res;
 #endif
+#endif // NO_PROGRAMS
   }
   symbolic symb_ifte(const gen & test,const gen & oui, const gen & non){    return symbolic(at_ifte,makesequence(test,oui,non));  }
 
@@ -2518,6 +2554,9 @@ namespace giac {
 	tmp=*jt;
       if (tmp.type==_IDNT){
 	const char * name=tmp._IDNTptr->id_name;
+#ifdef NO_PROGRAMS
+	const gen & a=*it; // (x_i, x_d... are letters with an index, not types)
+#else
 	int bl=strlen(name);
 	gen a=*it;
 	if (bl>=2 && name[bl-2]=='_' && (a.type!=_STRNG || a.subtype!=-1)){
@@ -2558,6 +2597,7 @@ namespace giac {
 	      a=string2gen(a.print(contextptr),false);
 	  }
 	}
+#endif // NO_PROGRAMS
 	if (contextptr)
 	  (*contextptr->tabptr)[tmp._IDNTptr->id_name]=globalize(a);
 	else
@@ -4096,6 +4136,7 @@ namespace giac {
   static define_unary_function_eval4_index (56,__interval,&_interval,_interval_s,&printsommetasoperator,&texprintsommetasoperator);
   define_unary_function_ptr( at_interval ,alias_at_interval ,&__interval);
   
+#ifndef NO_PROGRAMS
   static string printascomment(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     if (feuille.type!=_STRNG)
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
@@ -4116,6 +4157,7 @@ namespace giac {
         return "//"+chaine + indent(contextptr);
     return "/*"+chaine+"*/";
   }
+#endif // NO_PROGRAMS
   static gen symb_comment(const gen & args){
     return symbolic(at_comment,args);
   }
@@ -4124,7 +4166,11 @@ namespace giac {
     return symb_comment(args);
   }
   static const char _comment_s []="comment";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2 (__comment,&_comment,_comment_s,0);
+#else
   static define_unary_function_eval2 (__comment,&_comment,_comment_s,&printascomment);
+#endif // NO_PROGRAMS
   define_unary_function_ptr5( at_comment ,alias_at_comment ,&__comment,0,true);
 
   // static gen symb_throw(const gen & args){  return symbolic(at_throw,args);  }
@@ -5332,6 +5378,7 @@ namespace giac {
 #endif // EMCC
 
 
+#ifndef NO_PROGRAMS
   static string printasdouble_deux_points(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
     gen a,b;
     check_binary(feuille,a,b);
@@ -5346,10 +5393,14 @@ namespace giac {
     return a.print(contextptr)+"::"+s+" ";
 #endif
   }
+#endif // NO_PROGRAMS
   gen symb_double_deux_points(const gen & args){
     return symbolic(at_double_deux_points,args);
   }
   gen _double_deux_points(const gen & args,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return gensizeerr(contextptr);
+#else
     if ( args.type==_STRNG &&  args.subtype==-1) return  args;
     gen a,b,c;
     if (!check_binary(args,a,b))
@@ -5443,9 +5494,14 @@ namespace giac {
     if (b.type==_SYMB)
       return b.eval(eval_level(contextptr),contextptr);
     return symb_double_deux_points(args);
+#endif // NO_PROGRAMS
   }
   static const char _double_deux_points_s []="double_deux_points";
+#ifdef NO_PROGRAMS
+  static define_unary_function_eval2_index(91,__double_deux_points,&_double_deux_points,_double_deux_points_s,0);
+#else
   static define_unary_function_eval2_index(91,__double_deux_points,&_double_deux_points,_double_deux_points_s,&printasdouble_deux_points);
+#endif // NO_PROGRAMS
   define_unary_function_ptr5( at_double_deux_points ,alias_at_double_deux_points,&__double_deux_points,_QUOTE_ARGUMENTS,0);
 
   bool is_binary(const gen & args){
@@ -6475,6 +6531,9 @@ namespace giac {
 
 
   gen denest_sto(const gen & g){
+#ifdef NO_PROGRAMS
+    return g;
+#else
     if (g.type==_VECT){
       vecteur v(*g._VECTptr);
       iterateur it=v.begin(),itend=v.end();
@@ -6508,6 +6567,7 @@ namespace giac {
       return symbolic(g._SYMBptr->sommet,f);
     }
     return g;
+#endif // NO_PROGRAMS
   }
 
 #if defined WITH_SHEET && !defined WITH_QUAD
@@ -11240,6 +11300,9 @@ const mksa_unit __lambda0_unit={1.239841984e-6,1,0,0,0,0,0,0}; // inverse meter-
   define_unary_function_ptr5( at_autosimplify ,alias_at_autosimplify,&__autosimplify,0,true);
 
   gen _struct_dot(const gen & g,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return _prod(eval(g,eval_level(contextptr),contextptr),contextptr); // (u.v a product; no methods, L.append(4))
+#else
     if (g.type!=_VECT)
       return gensizeerr(contextptr);
     vecteur w=*g._VECTptr;
@@ -11401,6 +11464,7 @@ const mksa_unit __lambda0_unit={1.239841984e-6,1,0,0,0,0,0,0}; // inverse meter-
     if ((a.type==_IDNT || a.type==_SYMB) && (u==at_revlist || u==at_reverse || u==at_sort || u==at_append || u==at_prepend || u==at_concat || u==at_extend || u==at_suppress || u==at_remove || u==at_insert ))
       return sto(f,a,contextptr);
     return f;
+#endif // NO_PROGRAMS
   }
   static const char _struct_dot_s []=".";
   static define_unary_function_eval4_index (175,__struct_dot,&_struct_dot,_struct_dot_s,&printsommetasoperator,&texprintsommetasoperator);

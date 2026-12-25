@@ -11640,6 +11640,9 @@ namespace giac {
   }
 
   gen maptoarray(const gen_map & m,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return undef;
+#else
     vecteur res;
     gen_map::const_iterator it=m.begin(),itend=m.end();
     if (it==itend)
@@ -11694,6 +11697,7 @@ namespace giac {
       res.push_back(tmp);
     }
     return undef;
+#endif // NO_PROGRAMS
   }
 
   static string printmap(const gen_map & m,GIAC_CONTEXT){

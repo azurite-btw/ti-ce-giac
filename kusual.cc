@@ -3245,6 +3245,7 @@ double my_tan(double arg){
     if ( (feuille.type!=_VECT) || (feuille._VECTptr->size()!=2) )
       return string(sommetstr)+('('+feuille.print(contextptr)+')');
     vecteur & v=*feuille._VECTptr;
+#ifndef NO_PROGRAMS
     if (feuille.subtype==_SORTED__VECT && feuille._VECTptr->front().is_program()){
       gen prog=feuille._VECTptr->front()._SYMBptr->feuille;
       if (prog.type==_VECT && prog._VECTptr->size()==3 && (prog._VECTptr->front()!=_VECT || prog._VECTptr->front()._VECTptr->size()==2)){
@@ -3256,6 +3257,7 @@ double my_tan(double arg){
 	return printassto(gen(makevecteur(val,prog),_SORTED__VECT),sommetstr,contextptr);
       }
     }
+#endif // NO_PROGRAMS
 #if 0
     if (abs_calc_mode(contextptr)==38 && v.back().type!=_VECT){
       string s=v.back().print(contextptr);
@@ -3370,6 +3372,7 @@ double my_tan(double arg){
     return false;
   }
 
+#ifndef NO_PROGRAMS
   static bool in_stomap(gen_map & m,const gen & indice,const gen & a){
     if (indice.is_interval() && indice._SYMBptr->feuille.type==_VECT && indice._SYMBptr->feuille._VECTptr->size()==2){
       gen deb=indice._SYMBptr->feuille._VECTptr->front();
@@ -3448,11 +3451,15 @@ double my_tan(double arg){
     m[indice]=a;
     return true;
   }
-
+#endif // NO_PROGRAMS
   bool stomap(gen_map & m,const gen & indice,const gen & a){
+#ifdef NO_PROGRAMS
+    return false;
+#else
     if (!in_stomap(m,indice,a))
       return false;
     return true;
+#endif // NO_PROGRAMS
   }
 
   /* TI variable OS support in ti/vars.h
@@ -3793,6 +3800,10 @@ double my_tan(double arg){
 	}
 	return sto(g,destination,in_place,contextptr);
       }
+#ifdef NO_PROGRAMS
+      if (valeur.type!=_VECT)
+	return gentypeerr(contextptr); // (no character, part of an expression or table entry is replaced)
+#else
       if (valeur.type==_STRNG){
 	bool indicedeuxpoints=indice.is_symb_of_sommet(*at_deuxpoints);
 	if ( (indice.is_interval() || indicedeuxpoints)&& indice._SYMBptr->feuille.type==_VECT && indice._SYMBptr->feuille._VECTptr->size()==2){
@@ -3947,6 +3958,7 @@ double my_tan(double arg){
 	  return sto(m,destination,in_place,contextptr);
 	}
       } // valeur.type==_MAP
+#endif // NO_PROGRAMS
       vecteur * vptr=0;
       vecteur v;
       if (in_place)
@@ -4224,6 +4236,9 @@ double my_tan(double arg){
   define_unary_function_ptr5( at_array_sto ,alias_at_array_sto,&__array_sto,_QUOTE_ARGUMENTS,true);
 
   static string printasincdec(const gen & feuille,char ch,bool tex,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return "";
+#else
     if (feuille.type!=_VECT){
       string s(tex?gen2tex(feuille,contextptr):feuille.print(contextptr));
       return xcas_mode(contextptr)?((s+string(":=")+s+ch)+'1'):((s+ch)+ch);
@@ -4236,6 +4251,7 @@ double my_tan(double arg){
     string sa((tex?gen2tex(a,contextptr):a.print(contextptr)));
     string sb((tex?gen2tex(b,contextptr):b.print(contextptr)));
     return xcas_mode(contextptr)?sa+":="+sa+ch+sb:(sa+ch+'='+sb);
+#endif // NO_PROGRAMS
   }
 
   static string printasincrement(const gen & feuille,const char * sommetstr,GIAC_CONTEXT){
@@ -4246,6 +4262,7 @@ double my_tan(double arg){
     return printasincdec(feuille,'-',false,contextptr);
   }
 
+#ifndef NO_PROGRAMS
   static gen in_increment3(const gen & prev,const gen & val,const gen & var,int mult,GIAC_CONTEXT){
     if (mult==0)
       return sto(prev+val,var,true,contextptr);
@@ -4303,9 +4320,12 @@ double my_tan(double arg){
       return prev=_pow(makesequence(prev,val),contextptr);
     return gensizeerr(gettext("Increment"));
   }
-
+#endif // NO_PROGRAMS
   // mult==0 for +/-, mult=1 for * and /, mult==2 for iquo (negatif=false), mult==3 for irem (negatif=false), mult==4 for &=, 5 for |=, 6 for ^=, 7 for !=
   static gen increment(const gen & var,const gen & val_orig,bool negatif,int mult,GIAC_CONTEXT){
+#ifdef NO_PROGRAMS
+    return gensizeerr(contextptr);
+#else
     gen val=val_orig.eval(1,contextptr);
     if (negatif)
       val=mult==1?inv(val,contextptr):-val;
@@ -4342,6 +4362,7 @@ double my_tan(double arg){
     if (!var._IDNTptr->value)
       return gensizeerr(gettext("Non assigned variable"));
     return in_increment2(*var._IDNTptr->value,val,mult,contextptr);
+#endif // NO_PROGRAMS
   }
   gen _increment(const gen & a,const context * contextptr){
     if ( a.type==_STRNG && a.subtype==-1) return  a;
