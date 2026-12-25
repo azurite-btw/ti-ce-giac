@@ -610,6 +610,9 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
+#ifdef NO_PROGRAMS // the same parser without what no input reaches
+#include "input_parser_small.h"
+#else
 #define YYFINAL  111
 /* YYLAST -- Last index in YYTABLE.  */
 #define YYLAST   7934
@@ -2580,6 +2583,8 @@ static const yytype_uint8 yyr2[] =
 };
 
 
+#define YYSTOS(s) yystos[s]
+#endif // NO_PROGRAMS
 #define yyerrok         (yyerrstatus = 0)
 #define yyclearin       (yychar = YYEMPTY)
 #define YYEMPTY         (-2)
@@ -3329,12 +3334,14 @@ yyreduce:
 #line 3330 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 13:
 #line 192 "input_parser.yy" /* yacc.c:1646  */
     { if ((yyvsp[0]).type==_FUNC) (yyval)=symbolic(*(yyvsp[0])._FUNCptr,gen(vecteur(0),_SEQ__VECT)); else (yyval)=(yyvsp[0]); }
 #line 3336 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 14:
 #line 195 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symb_program_sto((yyvsp[-3]),(yyvsp[-3])*zero,(yyvsp[0]),(yyvsp[-5]),false,giac_yyget_extra(scanner));}
@@ -3588,12 +3595,14 @@ yyreduce:
 #line 3588 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 52:
 #line 258 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=gen(at_of,2); }
 #line 3594 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 53:
 #line 259 "input_parser.yy" /* yacc.c:1646  */
     {if ((yyvsp[-2]).type==_FUNC) *logptr(giac_yyget_extra(scanner))<< ("Warning: "+(yyvsp[-2]).print(context0)+" is a reserved word")<<endl; if ((yyvsp[-2]).type==_INT_) (yyval)=symb_equal((yyvsp[-2]),(yyvsp[0])); else {(yyval) = symb_sto((yyvsp[0]),(yyvsp[-2]),(yyvsp[-1])==at_array_sto); if ((yyvsp[0]).is_symb_of_sommet(at_program)) *logptr(giac_yyget_extra(scanner))<<"// End defining "<<(yyvsp[-2])<<endl;}}
@@ -3638,6 +3647,7 @@ yyreduce:
 #line 3638 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 59:
 #line 273 "input_parser.yy" /* yacc.c:1646  */
     {
@@ -3648,6 +3658,7 @@ yyreduce:
 #line 3648 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 60:
 #line 278 "input_parser.yy" /* yacc.c:1646  */
     { 
@@ -3689,6 +3700,7 @@ yyreduce:
 #line 3689 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 65:
 #line 294 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symbolic((yyvsp[-5]).type==_FUNC?*(yyvsp[-5])._FUNCptr:*at_ifte,makevecteur(equaltosame((yyvsp[-4])),symb_bloc((yyvsp[-2])),symb_bloc((yyvsp[0]))));}
@@ -3709,6 +3721,7 @@ yyreduce:
 #line 3709 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 68:
 #line 299 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symbolic((yyvsp[-3]).type==_FUNC?*(yyvsp[-3])._FUNCptr:*at_ifte,(yyvsp[-1]));}
@@ -3742,6 +3755,7 @@ yyreduce:
 #line 3742 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 72:
 #line 312 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symb_bloc((yyvsp[-1]));}
@@ -3772,6 +3786,7 @@ yyreduce:
 #line 3772 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 77:
 #line 318 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symbolic(*(yyvsp[-1])._FUNCptr,(yyvsp[0])); }
@@ -3790,6 +3805,7 @@ yyreduce:
 #line 3790 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 80:
 #line 323 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symbolic(at_break,zero);}
@@ -3804,7 +3820,6 @@ yyreduce:
 
   case 82:
 #line 325 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=2 && (yyvsp[0]).val!=9)
 	    giac_yyerror(scanner,"missing loop end delimiter");
@@ -3823,25 +3838,21 @@ yyreduce:
           else 
             (yyval)=symbolic((yyvsp[-6]).type==_FUNC?*(yyvsp[-6])._FUNCptr:*at_for,makevecteur(1,symbolic(*(yyvsp[-6])._FUNCptr,makevecteur((yyvsp[-5]),(yyvsp[-3]))),1,symb_bloc((yyvsp[-1]))));
 	  }
-#endif
 #line 3825 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 83:
 #line 343 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=2 && (yyvsp[0]).val!=9)
 	    giac_yyerror(scanner,"missing loop end delimiter");
 	  (yyval)=symbolic((yyvsp[-8]).type==_FUNC?*(yyvsp[-8])._FUNCptr:*at_for,makevecteur(1,symbolic(*(yyvsp[-8])._FUNCptr,makevecteur((yyvsp[-7]),(yyvsp[-5]),symb_bloc((yyvsp[-1])))),1,symb_bloc((yyvsp[-3]))));
 	  }
-#endif
 #line 3835 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 84:
 #line 348 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=2 && (yyvsp[0]).val!=9) giac_yyerror(scanner,"missing loop end delimiter");
           gen tmp,st=(yyvsp[-3]);  
@@ -3855,65 +3866,55 @@ yyreduce:
           else 
             (yyval)=symbolic((yyvsp[-8]).type==_FUNC?*(yyvsp[-8])._FUNCptr:*at_for,makevecteur(symb_sto((yyvsp[-6]),(yyvsp[-7])),symb_superieur_egal((yyvsp[-7]),(yyvsp[-4])),symb_sto(symb_plus((yyvsp[-7]),st),(yyvsp[-7])),symb_bloc((yyvsp[-1])))); 
         }
-#endif
 #line 3853 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 85:
 #line 361 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval) = gen((yyvsp[0]).type==_FUNC?*(yyvsp[0])._FUNCptr:*at_for,4);}
-#endif
 #line 3859 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 86:
 #line 362 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
         vecteur v=gen2vecteur((yyvsp[-2]));
         v.push_back(symb_ifte(equaltosame((yyvsp[0])),symbolic(at_break,zero),0));
 	(yyval)=symbolic(*(yyvsp[-3])._FUNCptr,makevecteur(zero,1,zero,symb_bloc(v))); 
 	}
-#endif
 #line 3869 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 87:
 #line 367 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
         if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=2 && (yyvsp[0]).val!=9) giac_yyerror(scanner,"missing loop end delimiter");
         vecteur v=gen2vecteur((yyvsp[-3]));
         v.push_back(symb_ifte(equaltosame((yyvsp[-1])),symbolic(at_break,zero),0));
 	(yyval)=symbolic(*(yyvsp[-4])._FUNCptr,makevecteur(zero,1,zero,symb_bloc(v))); 
 	}
-#endif
 #line 3880 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 88:
 #line 373 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=4) giac_yyerror(scanner,"missing iferr end delimiter");
            (yyval)=symbolic(at_try_catch,makevecteur(symb_bloc((yyvsp[-5])),0,symb_bloc((yyvsp[-3])),symb_bloc((yyvsp[-1]))));
         }
-#endif
 #line 3889 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 89:
 #line 377 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=4) giac_yyerror(scanner,"missing iferr end delimiter");
            (yyval)=symbolic(at_try_catch,makevecteur(symb_bloc((yyvsp[-3])),0,symb_bloc((yyvsp[-1])),symb_bloc(0)));
         }
-#endif
 #line 3898 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 90:
 #line 381 "input_parser.yy" /* yacc.c:1646  */
     { 
@@ -4144,6 +4145,7 @@ yyreduce:
 #line 4128 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 118:
 #line 471 "input_parser.yy" /* yacc.c:1646  */
     {
@@ -4164,25 +4166,21 @@ yyreduce:
 
   case 120:
 #line 479 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
            (yyval)=symb_program((yyvsp[-4]),zero*(yyvsp[-4]),symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr),contextptr); 
         }
-#endif
 #line 4156 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 121:
 #line 484 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
            (yyval)=symb_program_sto((yyvsp[-4]),zero*(yyvsp[-4]),symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr),(yyvsp[-6]),false,contextptr); 
         }
-#endif
 #line 4166 "y.tab.c" /* yacc.c:1646  */
     break;
 
@@ -4198,76 +4196,63 @@ yyreduce:
 
   case 123:
 #line 494 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
            (yyval)=symb_program_sto((yyvsp[-5]),zero*(yyvsp[-5]),symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr),(yyvsp[-7]),false,contextptr); 
         }
-#endif
 #line 4186 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 124:
 #line 499 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
          (yyval)=symb_program((yyvsp[-5]),zero*(yyvsp[-5]),symb_local((yyvsp[-3]),(yyvsp[-1]),contextptr),contextptr); 
         }
-#endif
 #line 4196 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 125:
 #line 504 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
            (yyval)=symb_program_sto((yyvsp[-5]),zero*(yyvsp[-5]),symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr),(yyvsp[-7]),false,contextptr); 
         }
-#endif
 #line 4206 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 126:
 #line 509 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=3) giac_yyerror(scanner,"missing func/prog/proc end delimiter");
           const giac::context * contextptr = giac_yyget_extra(scanner);
            (yyval)=symb_program_sto((yyvsp[-6]),zero*(yyvsp[-6]),symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr),(yyvsp[-8]),false,contextptr); 
         }
-#endif
 #line 4216 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 127:
 #line 514 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval) = symbolic((yyvsp[-8]).type==_FUNC?*(yyvsp[-8])._FUNCptr:*at_for,makevecteur((yyvsp[-6]),equaltosame((yyvsp[-4])),(yyvsp[-2]),symb_bloc((yyvsp[0]))));}
-#endif
 #line 4222 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 128:
 #line 515 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval) = symbolic((yyvsp[-9]).type==_FUNC?*(yyvsp[-9])._FUNCptr:*at_for,makevecteur((yyvsp[-7]),equaltosame((yyvsp[-5])),(yyvsp[-3]),(yyvsp[-1])));}
-#endif
 #line 4228 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 129:
 #line 516 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval) = symbolic((yyvsp[-3]).type==_FUNC?*(yyvsp[-3])._FUNCptr:*at_for,gen2vecteur((yyvsp[-1])));}
-#endif
 #line 4234 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 130:
 #line 517 "input_parser.yy" /* yacc.c:1646  */
     {(yyval)=symbolic(at_member,makesequence((yyvsp[-2]),(yyvsp[0]))); if ((yyvsp[-1])==at_not) (yyval)=symbolic(at_not,(yyval));}
@@ -4280,6 +4265,7 @@ yyreduce:
 #line 4246 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 132:
 #line 519 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symbolic(at_apply,makesequence(symbolic(at_program,makesequence((yyvsp[-3]),0*(yyvsp[-3]),vecteur(1,(yyvsp[-5])))),(yyvsp[-1]))); if ((yyvsp[-6])==_TABLE__VECT) (yyval)=symbolic(at_table,(yyval));}
@@ -4294,57 +4280,45 @@ yyreduce:
 
   case 134:
 #line 521 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
 	vecteur v=makevecteur(zero,equaltosame((yyvsp[-2])),zero,symb_bloc((yyvsp[0])));
 	(yyval)=symbolic((yyvsp[-4]).type==_FUNC?*(yyvsp[-4])._FUNCptr:*at_for,v); 
 	}
-#endif
 #line 4267 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 135:
 #line 525 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
 	(yyval)=symbolic((yyvsp[-5]).type==_FUNC?*(yyvsp[-5])._FUNCptr:*at_for,makevecteur(zero,equaltosame((yyvsp[-3])),zero,(yyvsp[-1]))); 
 	}
-#endif
 #line 4275 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 136:
 #line 528 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { 
           if ((yyvsp[0]).type==_INT_ && (yyvsp[0]).val && (yyvsp[0]).val!=9 && (yyvsp[0]).val!=8) giac_yyerror(scanner,"missing loop end delimiter");
 	  (yyval)=symbolic((yyvsp[-4]).type==_FUNC?*(yyvsp[-4])._FUNCptr:*at_for,makevecteur(zero,equaltosame((yyvsp[-3])),zero,symb_bloc((yyvsp[-1])))); 
         }
-#endif
 #line 4284 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 137:
 #line 532 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     { (yyval)=symb_try_catch(makevecteur(symb_bloc((yyvsp[-5])),(yyvsp[-2]),symb_bloc((yyvsp[0]))));}
-#endif
 #line 4290 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 138:
 #line 533 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval)=symb_try_catch(gen2vecteur((yyvsp[-1])));}
-#endif
 #line 4296 "y.tab.c" /* yacc.c:1646  */
     break;
 
   case 139:
 #line 534 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {(yyval)=gen(at_try_catch,3);}
-#endif
 #line 4302 "y.tab.c" /* yacc.c:1646  */
     break;
 
@@ -4384,6 +4358,7 @@ yyreduce:
 #line 4338 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 146:
 #line 545 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=(yyvsp[0]); }
@@ -4412,12 +4387,14 @@ yyreduce:
 #line 4366 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 150:
 #line 553 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symb_double_deux_points(makevecteur((yyvsp[-2]),(yyvsp[0]))); }
 #line 4372 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 151:
 #line 554 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symb_double_deux_points(makevecteur((yyvsp[-4]),(yyvsp[-1]))); }
@@ -4464,6 +4441,7 @@ yyreduce:
 #line 4418 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 158:
 #line 576 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=makevecteur(vecteur(0),vecteur(0)); }
@@ -4578,6 +4556,7 @@ yyreduce:
 #line 4532 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 174:
 #line 621 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=gen(vecteur(0),_SEQ__VECT); }
@@ -4612,6 +4591,7 @@ yyreduce:
 #line 4566 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 179:
 #line 636 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=plus_one; }
@@ -4678,6 +4658,7 @@ yyreduce:
 #line 4632 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 190:
 #line 655 "input_parser.yy" /* yacc.c:1646  */
     { 
@@ -4686,14 +4667,13 @@ yyreduce:
 #line 4640 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef NO_PROGRAMS
   case 191:
 #line 658 "input_parser.yy" /* yacc.c:1646  */
-#ifndef NO_PROGRAMS
     {
           const giac::context * contextptr = giac_yyget_extra(scanner);
           (yyval) = symb_local((yyvsp[-2]),(yyvsp[-1]),contextptr);
          }
-#endif
 #line 4649 "y.tab.c" /* yacc.c:1646  */
     break;
 
@@ -4768,6 +4748,7 @@ yyreduce:
 #line 4720 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#endif // NO_PROGRAMS
   case 203:
 #line 691 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=(yyvsp[0]); }
@@ -4932,7 +4913,7 @@ yyerrlab1:
 
 
       yydestruct ("Error: popping",
-                  yystos[yystate], yyvsp, scanner);
+                  YYSTOS(yystate), yyvsp, scanner);
       YYPOPSTACK (1);
       yystate = *yyssp;
       YY_STACK_PRINT (yyss, yyssp);
@@ -4990,7 +4971,7 @@ yyreturn:
   while (yyssp != yyss)
     {
       yydestruct ("Cleanup: popping",
-                  yystos[*yyssp], yyvsp, scanner);
+                  YYSTOS(*yyssp), yyvsp, scanner);
       YYPOPSTACK (1);
     }
 #ifndef yyoverflow
