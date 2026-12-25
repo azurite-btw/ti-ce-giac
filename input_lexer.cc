@@ -1386,8 +1386,7 @@ extern int giac_yylex \
 #define YY_BREAK /*LINTED*/break;
 #endif
 
-#define YY_RULE_SETUP \
-	YY_USER_ACTION
+#define YY_RULE_SETUP
 
 /** The main scanner function which does all the work.
  */
@@ -1478,6 +1477,7 @@ yy_find_action:
 
 do_action:	/* This label is used only to access EOF actions. */
 
+		if (yy_act && yy_act<YY_END_OF_BUFFER) { YY_USER_ACTION } // (once here, not in every rule: 12 KB)
 		switch ( yy_act )
 	{ /* beginning of action switch */
 			case 0: /* must back up */

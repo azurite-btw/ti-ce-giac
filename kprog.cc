@@ -1067,7 +1067,7 @@ namespace giac {
     gen a(a_),b(b_),c(c_);
     default_args(a,b,contextptr);
     bool warn=false;
-#ifndef GIAC_HAS_STO_38
+#if !defined GIAC_HAS_STO_38 && !defined FLOWCE
     if (logptr(contextptr) && calc_mode(contextptr)!=1)
       warn=true;
 #endif
@@ -1229,7 +1229,7 @@ namespace giac {
     gen newa,newc;
     replace_keywords(a,c,newa,newc,contextptr);
     symbolic g=symbolic(at_program,makesequence(newa,b,newc));
-#ifndef GIAC_HAS_STO_38
+#if !defined GIAC_HAS_STO_38 && !defined FLOWCE
     if (logptr(contextptr))
       *logptr(contextptr) << check_local_assign(g,contextptr) ;
 #endif
@@ -5990,7 +5990,9 @@ namespace giac {
     if (args.type!=_INT_)
       return decimal_digits(contextptr);
     set_decimal_digits(args.val,contextptr);
+#ifndef FLOWCE
     _cas_setup(cas_setup(contextptr),contextptr);
+#endif
     return decimal_digits(contextptr);
   }
   static const char _Digits_s []="Digits";
@@ -7316,6 +7318,10 @@ namespace giac {
 #endif //
     ctrl_c = false; interrupted=false;
     // save cas_setup in case of an exception
+#ifdef FLOWCE
+    if (epsilon(contextptr)>1e-6) epsilon(1e-6,contextptr);
+    if (proba_epsilon(contextptr)>1e-6) proba_epsilon(contextptr)=1e-6;
+#else
     vecteur cas_setup_save = cas_setup(contextptr);
     if (cas_setup_save.size()>5 && cas_setup_save[5].type==_VECT && cas_setup_save[5]._VECTptr->size()==2){
       vecteur & v = *cas_setup_save[5]._VECTptr;
@@ -7329,6 +7335,7 @@ namespace giac {
       }
       cas_setup_save=cas_setup(contextptr);
     }
+#endif
     debug_struct dbg;
     dbg=*debug_ptr(contextptr);
 #ifndef NO_STDEXCEPT
