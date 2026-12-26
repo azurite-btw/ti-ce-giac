@@ -846,8 +846,10 @@ namespace giac {
     }
     if (d>2){
       if (has_num_coeff(w)){
-	if (complexmode)
+	if (complexmode){
 	  newv=proot(w,epsilon(contextptr));
+	  root_steps(w,newv,contextptr);
+	}
 	else
 	  newv=real_proot(w,epsilon(contextptr),contextptr);
 	solve_ckrange(x,newv,isolate_mode,contextptr);
@@ -858,20 +860,17 @@ namespace giac {
       if (!n){
 	if (debug_infolevel) // abs_calc_mode(contextptr)!=38)
 	  LOGMSG << gettext("Warning! Algebraic extension not implemented yet for poly ") << r2sym(w,lv,contextptr) << "\n";
-	gen w_orig;
-	w=gen2vecteur(evalf((w_orig=r2sym(w,lv,contextptr)),1,contextptr));
+	w=gen2vecteur(evalf(r2sym(w,lv,contextptr),1,contextptr));
 	if (has_num_coeff(w)){ // FIXME: test is always true...
 #ifndef NO_STDEXCEPT
 	  try {
 #endif
-	    if (complexmode)
+	    if (complexmode){
 	      newv=proot(w,epsilon(contextptr));
-	    else {
-	      if (lidnt(w_orig).empty() && !has_num_coeff(w))
-		newv=gen2vecteur(_realroot(makesequence(w_orig,epsilon(contextptr),at_evalf),contextptr));
-	      else 
-		newv=real_proot(w,epsilon(contextptr),contextptr);
+	      root_steps(w,newv,contextptr);
 	    }
+	    else
+	      newv=real_proot(w,epsilon(contextptr),contextptr);
 	    solve_ckrange(x,newv,isolate_mode,contextptr);
 	    v=mergevecteur(v,newv);
 #ifndef NO_STDEXCEPT
@@ -3183,6 +3182,26 @@ namespace giac {
     return w;
   }
 
+  // The roots of a polynomial for fsolve, real ones in order. Each root once: proot spreads (x-2)^3
+  // to 1.98, 2, 2.02 or finds it complex
+  static vecteur fsolve_roots(const gen & g,GIAC_CONTEXT){
+    vecteur p(*g._VECTptr),e(gen2vecteur(exact(p,contextptr)));
+    gen d(1);
+    lcmdeno(e,d,contextptr);
+    if (is_integer_vecteur(e)){
+      const vecteur q(gcd(e,derivative(e),0));
+      if (q.size()>1) p=operator_div(e,q,0);
+    }
+    p=gen2vecteur(evalf(p,eval_level(contextptr),contextptr));
+    if (complex_mode(contextptr)){
+      vecteur res(proot(p,epsilon(contextptr)));
+      root_steps(p,res,contextptr);
+      return res;
+    }
+    vecteur res(real_proot(p,epsilon(contextptr),contextptr));
+    return is_undef(res)?res:gen2vecteur(_sort(res,contextptr));
+  }
+
   gen in_fsolve(vecteur & v,GIAC_CONTEXT){
     if (is_undef(v))
       return v;  
@@ -3256,17 +3275,13 @@ namespace giac {
 	break;
       }
       if (poly){
-	gen tmp=_e2r(makesequence(v0,v[1]),contextptr),tmp1=tmp;
+	gen tmp=_e2r(makesequence(v0,v[1]),contextptr);
 	if (tmp.type==_FRAC)
-	  tmp1=tmp=tmp._FRACptr->num;
-	tmp=evalf(tmp,eval_level(contextptr),contextptr);
-	if (tmp.type==_VECT && tmp._VECTptr->size()<1024){
-	  // call realroot? this would be more accurate
-	  gen res=complex_mode(contextptr)?proot(*tmp._VECTptr,epsilon(contextptr)):(lvar(tmp1).empty()?_realroot(makesequence(tmp1,epsilon(contextptr),at_evalf),contextptr):real_proot(*tmp._VECTptr,epsilon(contextptr),contextptr));
-	  if (res.type==_VECT && res._VECTptr->size()==1)
-	    return res._VECTptr->front();
-	  return res;
-	}
+	  tmp=tmp._FRACptr->num;
+	if (is_zero(tmp) || (tmp.type==_VECT && tmp._VECTptr->empty()))
+	  return vecteur(1,v[1]); // (x=x: every x)
+	if (tmp.type==_VECT && tmp._VECTptr->size()<1024)
+	  return fsolve_roots(tmp,contextptr);
       }
       if (lvs>1)
 	v0=halftan_hyp2exp(v0,contextptr);
@@ -3278,9 +3293,8 @@ namespace giac {
 	  gen tmp=_e2r(makesequence(v0,lv[0]),contextptr);
 	  if (tmp.type==_FRAC)
 	    tmp=tmp._FRACptr->num;
-	  tmp=evalf(tmp,eval_level(contextptr),contextptr);
 	  if (tmp.type==_VECT){
-	    vecteur res0=complex_mode(contextptr)?proot(*tmp._VECTptr,epsilon(contextptr)):real_proot(*tmp._VECTptr,epsilon(contextptr),contextptr);
+	    vecteur res0=fsolve_roots(tmp,contextptr);
 	    vecteur res;
 	    const_iterateur it=res0.begin(),itend=res0.end();
 	    for (;it!=itend;++it){
@@ -3294,7 +3308,7 @@ namespace giac {
 		  res.push_back(fs);
 	      }
 	    }
-	    return res;
+	    return _sort(res,contextptr);
 	  }
 	}
       } // end lvs==1 etc.

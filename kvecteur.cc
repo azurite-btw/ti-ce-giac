@@ -1841,6 +1841,21 @@ namespace giac {
     return proot(v,eps,rprec);
   }
 
+  // Newton steps for the roots r of v, as long as they come closer (x^3-8: 2, not 1.99999)
+  void root_steps(const vecteur & v,vecteur & r,GIAC_CONTEXT){
+    const vecteur w(gen2vecteur(evalf(v,1,contextptr))),dw(derivative(w));
+    for (iterateur it=r.begin();it!=r.end();++it){
+      gen y=horner(w,*it),a=evalf_double(abs(y,contextptr),1,contextptr);
+      for (int i=0;i<3 && a.type==_DOUBLE_ && a._DOUBLE_val!=0;++i){
+	const gen s=horner(dw,*it);
+	if (is_zero(s)) break;
+	const gen x=evalf_double(*it-y/s,1,contextptr),z=horner(w,x),b=evalf_double(abs(z,contextptr),1,contextptr);
+	if (b.type!=_DOUBLE_ || !(b._DOUBLE_val<a._DOUBLE_val)) break;
+	*it=x; y=z; a=b;
+      }
+    }
+  }
+
   vecteur real_proot(const vecteur & v,double eps,GIAC_CONTEXT){
 #if 0
     gen r(complexroot(makesequence(v,eps),false,contextptr));
@@ -1873,6 +1888,7 @@ namespace giac {
       if (is_real(*it,contextptr))
 	res.push_back(*it);
     }
+    root_steps(v,res,contextptr);
     return res;
 #endif
   }

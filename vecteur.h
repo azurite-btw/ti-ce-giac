@@ -130,6 +130,7 @@ namespace giac {
   vecteur proot(const vecteur & v);
   vecteur proot(const vecteur & v,double eps);
   vecteur proot(const vecteur & v,double & eps,int & rprec);
+  void root_steps(const vecteur & v,vecteur & r,GIAC_CONTEXT);
   vecteur real_proot(const vecteur & v,double eps,GIAC_CONTEXT);
   gen symb_proot(const gen & e) ;
   gen _proot(const gen & e,GIAC_CONTEXT);
