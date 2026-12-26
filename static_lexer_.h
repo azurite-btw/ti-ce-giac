@@ -108,7 +108,9 @@ at_cache_tortue,
 #ifdef WITH_SHEET
 at_camembert,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_canonical_form,
+#endif
 #ifndef NOTURTLE
 at_cap,
 #endif
@@ -154,7 +156,9 @@ at_colnorm,
 at_color,
 //at_comDenom,
 at_comb,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_combine,
+#endif
 at_comment,
 //at_companion,
 at_compare,
@@ -300,9 +304,13 @@ at_exp,
 at_exp2pow,
 at_exp2trig,
 at_expand,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_expexpand,
+#endif
 at_expln2trig,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_expm1,
+#endif
 #if defined WITH_SHEET || defined WITH_STATS
 at_exponential_regression,
 #endif
@@ -351,7 +359,9 @@ at_float,
 at_float2rational,
 #endif
 at_floor,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_fmod,
+#endif
 //at_fopen,
 //at_format,
 #ifdef WITH_DESOLVE
@@ -443,7 +453,9 @@ at_idivis,
 at_idn,
 at_iegcd,
 at_ifactor,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_ifactors,
+#endif
 //at_ifft,
 //at_igamma_exp,
 at_igcd,
@@ -474,7 +486,9 @@ at_integer_format,
 at_integrate,
 at_interp,
 at_inv,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_inverse,
+#endif
 #ifndef NOTURTLE
 at_inverser,
 #endif
@@ -558,7 +572,9 @@ at_linsolve,
 at_ln,
 at_lname,
 at_lncollect,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_lnexpand,
+#endif
 at_ln,
 at_log10,
 #if defined WITH_SHEET || defined WITH_STATS
@@ -723,7 +739,9 @@ at_powexpand,
 at_powmod,
 //at_powsto,
 at_prepend,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_preval,
+#endif
 at_prevprime,
 at_primpart,
 #ifdef RELEASE
@@ -756,7 +774,9 @@ at_quartile1,
 at_quartile3,
 at_quartiles,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_quo,
+#endif
 at_quorem,
 at_quote,
 //at_r2e,
@@ -802,7 +822,9 @@ at_rectangular2polar,
 at_recule,
 #endif
 at_regrouper,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_rem,
+#endif
 at_remove,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_reorder,
@@ -870,7 +892,9 @@ at_sign,
 #ifndef NOTURTLE
 at_signe,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_simp2,
+#endif
 at_simplify,
 at_sin,
 at_sin2costan,
@@ -969,7 +993,9 @@ at_triangle_plein,
 #endif
 at_trig2exp,
 at_trigcos,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_trigexpand,
+#endif
 at_trigsimplify,
 at_trigsin,
 at_trigtan,

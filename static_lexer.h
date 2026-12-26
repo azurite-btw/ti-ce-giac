@@ -108,7 +108,9 @@
 #ifdef WITH_SHEET
 {"camembert",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"canonical_form",0,9,13},
+#endif
 #ifndef NOTURTLE
 {"cap",0,89,13},
 #endif
@@ -154,7 +156,9 @@
 {"color",0,9,13},
 //{"comDenom",0,9,13},
 {"comb",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"combine",0,9,13},
+#endif
 {"comment",0,9,13},
 //{"companion",0,9,13},
 {"compare",0,9,13},
@@ -300,9 +304,13 @@
 {"exp2pow",0,9,13},
 {"exp2trig",0,9,13},
 {"expand",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"expexpand",0,9,13},
+#endif
 {"expln2trig",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"expm1",0,9,13},
+#endif
 #if defined WITH_SHEET || defined WITH_STATS
 {"exponential_regression",0,9,13},
 #endif
@@ -351,7 +359,9 @@
 {"float2rational",0,9,13},
 #endif
 {"floor",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"fmod",0,9,13},
+#endif
 //{"fopen",0,9,13},
 //{"format",0,9,13},
 #ifdef WITH_DESOLVE
@@ -443,7 +453,9 @@
 {"idn",0,9,13},
 {"iegcd",0,9,13},
 {"ifactor",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"ifactors",0,9,13},
+#endif
 //{"ifft",0,9,13},
 //{"igamma_exp",0,9,13},
 {"igcd",0,9,13},
@@ -474,7 +486,9 @@
 {"integrate",0| 1,9,13},
 {"interp",0,9,13},
 {"inv",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"inverse",0,9,13},
+#endif
 #ifndef NOTURTLE
 {"inverser",0|1,89,13},
 #endif
@@ -558,7 +572,9 @@
 {"ln",0,9,13},
 {"lname",0,9,13},
 {"lncollect",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"lnexpand",0,9,13},
+#endif
 {"log",0,9,13},
 {"log10",0,9,13},
 #if defined WITH_SHEET || defined WITH_STATS
@@ -723,7 +739,9 @@
 {"powmod",0,9,13},
 //{"powsto",0,9,13},
 {"prepend",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"preval",0,9,13},
+#endif
 {"prevprime",0,9,13},
 {"primpart",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
@@ -756,7 +774,9 @@
 {"quartile3",0,9,13},
 {"quartiles",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"quo",0,9,13},
+#endif
 {"quorem",0,9,13},
 {"quote",0| 1,9,13},
 //{"r2e",0,9,13},
@@ -802,7 +822,9 @@
 {"recule",0,89,13},
 #endif
 {"regroup",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"rem",0,9,13},
+#endif
 {"remove",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"reorder",0,9,13},
@@ -870,7 +892,9 @@
 #ifndef NOTURTLE
 {"signe",0,89,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"simp2",0,9,13},
+#endif
 {"simplify",0,9,13},
 {"sin",0,9,13},
 {"sin2costan",0,9,13},
@@ -969,7 +993,9 @@
 #endif
 {"trig2exp",0,9,13},
 {"trigcos",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"trigexpand",0,9,13},
+#endif
 {"trigsimplify",0,9,13},
 {"trigsin",0,9,13},
 {"trigtan",0,9,13},

@@ -2656,63 +2656,63 @@ double my_tan(double arg){
   gen symb_sinh(const gen & e){
     return symbolic(at_sinh,e);
   }
-  gen sinh(const gen & e0,GIAC_CONTEXT){
-#if 0
-    if (e0.type==_FLOAT_){
-#ifdef BCD
-      return fsinh(e0._FLOAT_val);
-#else
-      return sinh(get_double(e0._FLOAT_val),contextptr);
-#endif
-    }
-#endif
+  // sinh (k=0), cosh (1) or tanh (2)
+  static gen hyperbolic(const gen & e0,int k,GIAC_CONTEXT){
+    gen (* const self)(const gen &,GIAC_CONTEXT)=k==0?sinh:k==1?cosh:tanh;
+    const unary_function_ptr * const at=k==0?at_sinh:k==1?at_cosh:at_tanh;
     gen e=frac_neg_out(e0,contextptr);
     if (e.type==_DOUBLE_){
+      const giac_double d=e._DOUBLE_val;
 #ifdef _SOFTMATH_H
-      return std::giac_gnuwince_sinh(e._DOUBLE_val);
+      return k==0?std::giac_gnuwince_sinh(d):k==1?std::giac_gnuwince_cosh(d):std::giac_gnuwince_tanh(d);
 #else
-      return std::sinh(e._DOUBLE_val);
+      return k==0?std::sinh(d):k==1?std::cosh(d):std::tanh(d);
 #endif
     }
     if (e.type==_SPOL1){
       gen expo=e._SPOL1ptr->empty()?undef:e._SPOL1ptr->front().exponent;
       if (is_positive(expo,contextptr))
-	return series(*e._SPOL1ptr,*at_sinh,0,contextptr);
+	return series(*e._SPOL1ptr,*at,0,contextptr);
     }
-    // if (e.type==_REAL) return e._REALptr->sinh();
-    if (e.type==_CPLX){
-      if (e.subtype){
+    if (e.type==_CPLX && e.subtype){
+      complex_double c(gen2complex_d(e));
 #ifdef _SOFTMATH_H
-      return std::giac_gnuwince_sinh(gen2complex_d(e));
+      return k==0?std::giac_gnuwince_sinh(c):k==1?std::giac_gnuwince_cosh(c):std::giac_gnuwince_tanh(c);
 #else
-      return std::sinh(gen2complex_d(e));
-#endif
-      }
-#if 0
-      if (e._CPLXptr->type==_REAL || e._CPLXptr->type==_FLOAT_){
-	gen g=exp(e,contextptr);
-	return (g-inv(g,contextptr))/2;
-      }
+      return k==0?std::sinh(c):k==1?std::cosh(c):std::sinh(c)/std::cosh(c);
 #endif
     }
     if (is_squarematrix(e))
-      return analytic_apply(at_sinh,*e._VECTptr,contextptr);
+      return analytic_apply(at,*e._VECTptr,contextptr);
     if (e.type==_VECT)
-      return apply(e,sinh,contextptr);
-    if ( is_zero(e,contextptr) || (is_undef(e)) || (is_inf(e)))
-      return e;
+      return apply(e,self,contextptr);
+    if (is_zero(e,contextptr))
+      return k==1?gen(1):e;
+    if (is_undef(e))
+      return k==2?gen(undef):e;
+    if (is_inf(e)){
+      if (k==0) return e;
+      if (k==1) return plus_inf;
+      return e==unsigned_inf?gen(undef):gen(e==plus_inf?1:-1);
+    }
     if (is_equal(e))
-      return apply_to_equal(e,sinh,contextptr);
+      return apply_to_equal(e,self,contextptr);
     gen a,b;
     if (is_algebraic_program(e,a,b))
-      return symb_prog3(a,0,sinh(b,contextptr));
-    if (e.is_neg())
-      return -sinh(e._SYMBptr->feuille,contextptr);
+      return symb_prog3(a,0,self(b,contextptr));
+    if (e.is_neg()){
+      a=self(e._SYMBptr->feuille,contextptr);
+      return k==1?a:-a;
+    }
     if (e.type==_SYMB && has_i(e)){
       gen ee=simplifier(-cst_i*e,contextptr);
-      return cst_i*sin(ee,contextptr);
+      if (k==1) return cos(ee,contextptr);
+      return cst_i*(k==0?sin(ee,contextptr):tan(ee,contextptr));
     }
-    return symb_sinh(e);
+    return symbolic(at,e);
+  }
+  gen sinh(const gen & e0,GIAC_CONTEXT){
+    return hyperbolic(e0,0,contextptr);
   }
   static gen d_at_sinh(const gen & e,GIAC_CONTEXT){
     return cosh(e,contextptr);
@@ -2730,66 +2730,7 @@ double my_tan(double arg){
     return symbolic(at_cosh,e);
   }
   gen cosh(const gen & e0,GIAC_CONTEXT){
-#if 0
-    if (e0.type==_FLOAT_){
-#ifdef BCD
-      return fcosh(e0._FLOAT_val);
-#else
-      return cosh(get_double(e0._FLOAT_val),contextptr);
-#endif
-    }
-#endif
-    gen e=frac_neg_out(e0,contextptr);
-    if (e.type==_DOUBLE_){
-#ifdef _SOFTMATH_H
-      return std::giac_gnuwince_cosh(e._DOUBLE_val);
-#else
-      return std::cosh(e._DOUBLE_val);
-#endif
-    }
-    if (e.type==_SPOL1){
-      gen expo=e._SPOL1ptr->empty()?undef:e._SPOL1ptr->front().exponent;
-      if (is_positive(expo,contextptr))
-	return series(*e._SPOL1ptr,*at_cosh,0,contextptr);
-    }
-    // if (e.type==_REAL) return e._REALptr->cosh();
-    if (e.type==_CPLX){
-      if (e.subtype){
-#ifdef _SOFTMATH_H
-      return std::giac_gnuwince_cosh(gen2complex_d(e));
-#else
-      return std::cosh(gen2complex_d(e));
-#endif
-      }
-#if 0
-      if (e._CPLXptr->type==_REAL || e._CPLXptr->type==_FLOAT_){
-	gen g=exp(e,contextptr);
-	return (g+inv(g,contextptr))/2;
-      }
-#endif
-    }
-    if (is_squarematrix(e))
-      return analytic_apply(at_cosh,*e._VECTptr,contextptr);
-    if (e.type==_VECT)
-      return apply(e,cosh,contextptr);
-    if (is_zero(e,contextptr))
-      return 1;
-    if (is_undef(e))
-      return e;
-    if (is_inf(e))
-      return plus_inf;
-    if (is_equal(e))
-      return apply_to_equal(e,cosh,contextptr);
-    gen a,b;
-    if (is_algebraic_program(e,a,b))
-      return symb_prog3(a,0,cosh(b,contextptr));
-    if (e.is_neg())
-      return cosh(e._SYMBptr->feuille,contextptr);
-    if (e.type==_SYMB && has_i(e)){
-      gen ee=simplifier(-cst_i*e,contextptr);
-      return cos(ee,contextptr);
-    }
-    return symb_cosh(e);
+    return hyperbolic(e0,1,contextptr);
   }
   define_partial_derivative_onearg_genop( D_at_cosh,"D_at_cosh",sinh);
   static const char _cosh_s []="cosh";
@@ -2802,69 +2743,7 @@ double my_tan(double arg){
 
   // static symbolic symb_tanh(const gen & e){ return symbolic(at_tanh,e);  }
   gen tanh(const gen & e0,GIAC_CONTEXT){
-#if 0
-    if (e0.type==_FLOAT_){
-#ifdef BCD
-      return ftanh(e0._FLOAT_val);
-#else
-      return tanh(get_double(e0._FLOAT_val),contextptr);
-#endif
-    }
-#endif
-    gen e=frac_neg_out(e0,contextptr);
-    if (e.type==_DOUBLE_){
-#ifdef _SOFTMATH_H
-      return std::giac_gnuwince_tanh(e._DOUBLE_val);
-#else
-      return std::tanh(e._DOUBLE_val);
-#endif
-    }
-    if (e.type==_SPOL1){
-      gen expo=e._SPOL1ptr->empty()?undef:e._SPOL1ptr->front().exponent;
-      if (is_positive(expo,contextptr))
-	return series(*e._SPOL1ptr,*at_tanh,0,contextptr);
-    }
-    // if (e.type==_REAL) return e._REALptr->tanh();
-    if (e.type==_CPLX){
-      if (e.subtype){
-	complex_double c(gen2complex_d(e));
-#ifdef _SOFTMATH_H
-	return std::giac_gnuwince_tanh(c);
-#else
-	return std::sinh(c)/std::cosh(c);
-#endif
-      }
-#if 0
-      if (e._CPLXptr->type==_REAL || e._CPLXptr->type==_FLOAT_){
-	gen g=exp(2*e,contextptr);
-	return (g+1)/(g-1);
-      }
-#endif
-    }
-    if (is_squarematrix(e))
-      return analytic_apply(at_tanh,*e._VECTptr,contextptr);
-    if (e.type==_VECT)
-      return apply(e,tanh,contextptr);
-    if (is_zero(e,contextptr)) 
-      return e;
-    if (is_undef(e) || (e==unsigned_inf))
-      return undef;
-    if (e==plus_inf)
-      return 1;
-    if (e==minus_inf)
-      return -1;
-    if (is_equal(e))
-      return apply_to_equal(e,tanh,contextptr);
-    gen a,b;
-    if (is_algebraic_program(e,a,b))
-      return symb_prog3(a,0,tanh(b,contextptr));
-    if (e.is_neg())
-      return -tanh(e._SYMBptr->feuille,contextptr);
-    if (e.type==_SYMB && has_i(e)){
-      gen ee=simplifier(-cst_i*e,contextptr);
-      return cst_i*tan(ee,contextptr);
-    }
-    return symbolic(at_tanh,e);
+    return hyperbolic(e0,2,contextptr);
   }
   static gen d_tanh(const gen & e,GIAC_CONTEXT){
     return 1-pow(tanh(e,contextptr),2);

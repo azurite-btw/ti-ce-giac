@@ -191,19 +191,7 @@ namespace giac {
   */
 
   gen apply(const gen & e,const unary_function_ptr & f,GIAC_CONTEXT){
-    if (e.type!=_VECT)
-      return f(e,contextptr);
-    const_iterateur it=e._VECTptr->begin(),itend=e._VECTptr->end();
-    //    if (itend==it && abs_calc_mode(contextptr)==38) return gensizeerr();
-    vecteur v;
-    v.reserve(itend-it);
-    for (;it!=itend;++it){
-      gen tmp=f(*it,contextptr);
-      if (is_undef(tmp))
-	return gen2vecteur(tmp);
-      v.push_back(tmp);
-    }
-    return gen(v,e.subtype);
+    return apply(e,&f,contextptr);
   }
 
   gen apply(const gen & e,const unary_function_ptr * f,GIAC_CONTEXT){

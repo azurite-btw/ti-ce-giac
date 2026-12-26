@@ -149,23 +149,22 @@ namespace giac {
   static gen isolate_ln(const gen & e,int isolate_mode,GIAC_CONTEXT){
     return simplify(exp(e,contextptr),contextptr);
   }
-  static gen isolate_sin(const gen & e,int isolate_mode,GIAC_CONTEXT){
-    gen asine=asin(e,contextptr);
+  // the angles a and b of one sine or cosine, with all their turns when asked
+  static gen isolate_turns(const gen & e,const gen & a,const gen & b,int isolate_mode,GIAC_CONTEXT){
     if (!(isolate_mode & 2))
-      return makevecteur(asine,one_half_tour(contextptr)-asine);
+      return makevecteur(a,b);
     identificateur x(string("n_")+print_intvar_counter(contextptr));
     if (is_zero(e,contextptr))
-      return asine+(x)*one_half_tour(contextptr);
-    return makevecteur(asine+(x)*one_tour(contextptr),one_half_tour(contextptr)-asine+(x)*one_tour(contextptr));
+      return a+(x)*one_half_tour(contextptr);
+    return makevecteur(a+(x)*one_tour(contextptr),b+(x)*one_tour(contextptr));
+  }
+  static gen isolate_sin(const gen & e,int isolate_mode,GIAC_CONTEXT){
+    gen a=asin(e,contextptr);
+    return isolate_turns(e,a,one_half_tour(contextptr)-a,isolate_mode,contextptr);
   }
   static gen isolate_cos(const gen & e,int isolate_mode,GIAC_CONTEXT){
-    gen acose=acos(e,contextptr);
-    if (!(isolate_mode & 2))
-      return makevecteur(acose,-acose);
-    identificateur x(string("n_")+print_intvar_counter(contextptr));
-    if (is_zero(e,contextptr))
-      return acose+(x)*one_half_tour(contextptr);
-    return makevecteur(acose+(x)*one_tour(contextptr),-acose+(x)*one_tour(contextptr));
+    gen a=acos(e,contextptr);
+    return isolate_turns(e,a,-a,isolate_mode,contextptr);
   }
   static gen isolate_tan(const gen & e,int isolate_mode,GIAC_CONTEXT){
     if (!(isolate_mode & 2))

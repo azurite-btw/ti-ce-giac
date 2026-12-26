@@ -311,7 +311,7 @@ namespace giac {
   static define_unary_function_eval (___copy,&_copy,_copy_s);
   define_unary_function_ptr5( at_copy ,alias_at_copy,&___copy,0,true);
 
-  gen _row(const gen & g,GIAC_CONTEXT){
+  static gen row_col(const gen & g,bool col,GIAC_CONTEXT){
     if ( g.type==_STRNG && g.subtype==-1) return  g;
     if (g.type!=_VECT || g._VECTptr->size()!=2)
       return gensizeerr();
@@ -321,31 +321,21 @@ namespace giac {
       indice=symbolic(at_interval,indice._SYMBptr->feuille-gen(shift)*vecteur(indice._SYMBptr->feuille._VECTptr->size(),1));
     else
       indice -= shift;
-    gen res=g._VECTptr->front().operator_at(indice,contextptr);
+    gen res=col?_tran(g._VECTptr->front(),contextptr)[indice]:g._VECTptr->front().operator_at(indice,contextptr);
     if (ckmatrix(res))
       return gen(*res._VECTptr,_SEQ__VECT);
     else
       return res;
+  }
+  gen _row(const gen & g,GIAC_CONTEXT){
+    return row_col(g,false,contextptr);
   }
   static const char _row_s []="row";
   static define_unary_function_eval (__row,&_row,_row_s);
   define_unary_function_ptr5( at_row ,alias_at_row,&__row,0,true);
 
   gen _col(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG && g.subtype==-1) return  g;
-    if (g.type!=_VECT || g._VECTptr->size()!=2)
-      return gensizeerr();
-    int shift = array_start(contextptr); //xcas_mode(contextptr)!=0 || abs_calc_mode(contextptr)==38;
-    gen indice=g._VECTptr->back();
-    if (indice.is_interval() && indice._SYMBptr->feuille.type==_VECT)
-      indice=symbolic(at_interval,indice._SYMBptr->feuille-gen(shift)*vecteur(indice._SYMBptr->feuille._VECTptr->size(),1));
-    else
-      indice -= shift;
-    gen res=_tran(g._VECTptr->front(),contextptr)[indice];
-    if (ckmatrix(res))
-      return gen(*res._VECTptr,_SEQ__VECT);
-    else
-      return res;
+    return row_col(g,true,contextptr);
   }
   static const char _col_s []="col";
   static define_unary_function_eval (__col,&_col,_col_s);

@@ -75,6 +75,7 @@ namespace giac {
 
   gen subst(const gen & e,const std::vector<const unary_function_ptr *> & v,const std::vector< gen (*) (const gen &) > & w,bool quotesubst,GIAC_CONTEXT);
 
+  gen conv_args(const gen & args,gen (* self)(const gen &,GIAC_CONTEXT),gen (* work)(const gen &,GIAC_CONTEXT),GIAC_CONTEXT);
   gen halftan(const gen & e,GIAC_CONTEXT);
   gen _halftan(const gen & args,GIAC_CONTEXT);
   extern const unary_function_ptr * const  at_halftan;

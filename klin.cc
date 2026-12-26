@@ -243,19 +243,16 @@ namespace giac {
   // symbolic symb_lin(const gen & a){    return symbolic(at_lin,a);  }
 
   // "unary" version
-  gen _lin(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_lin(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_lin,contextptr);
+  static gen conv_lin(const gen & args,GIAC_CONTEXT){
     vecteur v;
     if (args.type!=_VECT){
       lin(args,v,contextptr);
       return unlin(v,contextptr);
     }
     return apply(args,_lin,contextptr);
+  }
+  gen _lin(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_lin,conv_lin,contextptr);
   }
   static const char _lin_s []="lin";
   static define_unary_function_eval (__lin,&_lin,_lin_s);
@@ -765,42 +762,16 @@ namespace giac {
     return res;
   }
 
-  static gen cos_expand(const gen & e,GIAC_CONTEXT);
-  static gen sin_expand(const gen & e,GIAC_CONTEXT){
-    if (e.type!=_SYMB)
-      return sin(e,contextptr);
-    if (lidnt(e)==vecteur(1,cst_pi)){
-      gen sine=sin(e,contextptr);
-      if (!contains(lidnt(sine),cst_pi))
-	return sine;
-    }
-    if (e._SYMBptr->sommet==at_plus){
-      vecteur v=*e._SYMBptr->feuille._VECTptr;
-      gen last=v.back(),first;
-      v.pop_back();
-      if (v.size()==1)
-	first=v.front();
-      else
-	first=symb_plus(v);
-      return sin_expand(first,contextptr)*cos_expand(last,contextptr)+cos_expand(first,contextptr)*sin_expand(last,contextptr);
-    }
-    if (e._SYMBptr->sommet==at_neg)
-      return -sin_expand(e._SYMBptr->feuille,contextptr);
-    gen coeff,arg;
-    split(e,coeff,arg,contextptr);
-    if (!is_one(coeff) && coeff.type==_INT_ && coeff.val<max_texpand_expansion_order)
-      return symhorner(tchebycheff(coeff.val,false),cos(arg,contextptr))*sin(arg,contextptr);
-    else
-      return sin(e,contextptr);
+  static gen cos_or_sin(const gen & e,bool c,GIAC_CONTEXT){
+    return c?cos(e,contextptr):sin(e,contextptr);
   }
-
-  static gen cos_expand(const gen & e,GIAC_CONTEXT){
+  static gen sincos_expand(const gen & e,bool c,GIAC_CONTEXT){ // c: the cosine
     if (e.type!=_SYMB)
-      return cos(e,contextptr);
+      return cos_or_sin(e,c,contextptr);
     if (lidnt(e)==vecteur(1,cst_pi)){
-      gen cose=cos(e,contextptr);
-      if (!contains(lidnt(cose),cst_pi))
-	return cose;
+      gen g=cos_or_sin(e,c,contextptr);
+      if (!contains(lidnt(g),cst_pi))
+	return g;
     }
     if (e._SYMBptr->sommet==at_plus){
       vecteur v=*e._SYMBptr->feuille._VECTptr;
@@ -810,16 +781,26 @@ namespace giac {
 	first=v.front();
       else
 	first=symb_plus(v);
-      return cos_expand(first,contextptr)*cos_expand(last,contextptr)-sin_expand(first,contextptr)*sin_expand(last,contextptr);
+      gen a=sincos_expand(first,c,contextptr)*sincos_expand(last,true,contextptr),b=sincos_expand(first,!c,contextptr)*sincos_expand(last,false,contextptr);
+      return c?a-b:a+b;
     }
-    if (e._SYMBptr->sommet==at_neg)
-      return cos_expand(e._SYMBptr->feuille,contextptr);
+    if (e._SYMBptr->sommet==at_neg){
+      gen a=sincos_expand(e._SYMBptr->feuille,c,contextptr);
+      return c?a:-a;
+    }
     gen coeff,arg;
     split(e,coeff,arg,contextptr);
-    if (!is_one(coeff) && coeff.type==_INT_ && coeff.val<max_texpand_expansion_order)
-      return symhorner(tchebycheff(coeff.val,true),cos(arg,contextptr));
-    else
-      return cos(e,contextptr);
+    if (!is_one(coeff) && coeff.type==_INT_ && coeff.val<max_texpand_expansion_order){
+      gen h=symhorner(tchebycheff(coeff.val,c),cos(arg,contextptr));
+      return c?h:h*sin(arg,contextptr);
+    }
+    return cos_or_sin(e,c,contextptr);
+  }
+  static gen sin_expand(const gen & e,GIAC_CONTEXT){
+    return sincos_expand(e,false,contextptr);
+  }
+  static gen cos_expand(const gen & e,GIAC_CONTEXT){
+    return sincos_expand(e,true,contextptr);
   }
 
   static gen sin2tancos(const gen & g,GIAC_CONTEXT){
@@ -879,13 +860,7 @@ namespace giac {
   //symbolic symb_texpand(const gen & a){    return symbolic(at_texpand,a);  }
 
   // "unary" version
-  gen _texpand(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_texpand(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_texpand,contextptr);
+  static gen conv_texpand(const gen & args,GIAC_CONTEXT){
     vector<const unary_function_ptr *> v;
     vector< gen_op_context > w;
     v.push_back(at_exp);
@@ -901,6 +876,9 @@ namespace giac {
     v.push_back(at_tan);
     w.push_back(&tan_expand);
     return subst(args,v,w,false,contextptr);
+  }
+  gen _texpand(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_texpand,conv_texpand,contextptr);
   }
   static const char _texpand_s []="texpand";
   static define_unary_function_eval (__texpand,&_texpand,_texpand_s);

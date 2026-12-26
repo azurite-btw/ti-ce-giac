@@ -5684,15 +5684,18 @@ namespace giac {
   static define_unary_function_eval2 (__with_sqrt,&_with_sqrt,_with_sqrt_s,&printasDigits);
   define_unary_function_ptr5( at_with_sqrt ,alias_at_with_sqrt,&__with_sqrt,0,true);
 
-  gen _all_trig_solutions(const gen & g,GIAC_CONTEXT){
+  static gen mode_args(const gen & g,bool & mode){ // a mode read, or set to g
     if ( g.type==_STRNG &&  g.subtype==-1) return  g;
     gen args(g);
     if (g.type==_DOUBLE_)
-      args=int(g._DOUBLE_val);    
+      args=int(g._DOUBLE_val);
     if (args.type!=_INT_)
-      return all_trig_sol(contextptr);
-    all_trig_sol((args.val)!=0,contextptr);
+      return mode;
+    mode=args.val!=0;
     return args;
+  }
+  gen _all_trig_solutions(const gen & g,GIAC_CONTEXT){
+    return mode_args(g,all_trig_sol(contextptr));
   }
   static const char _all_trig_solutions_s []="all_trig_solutions";
   static define_unary_function_eval2 (__all_trig_solutions,&_all_trig_solutions,_all_trig_solutions_s,&printasDigits);
@@ -5714,28 +5717,14 @@ namespace giac {
   define_unary_function_ptr( at_increasing_power ,alias_at_increasing_power ,&__increasing_power);
 
   gen _complex_mode(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG &&  g.subtype==-1) return  g;
-    gen args(g);
-    if (g.type==_DOUBLE_)
-      args=int(g._DOUBLE_val);    
-    if (args.type!=_INT_)
-      return complex_mode(contextptr);
-    complex_mode((args.val)!=0,contextptr);
-    return args;
+    return mode_args(g,complex_mode(contextptr));
   }
   static const char _complex_mode_s []="complex_mode";
   static define_unary_function_eval2 (__complex_mode,&_complex_mode,_complex_mode_s,&printasDigits);
   define_unary_function_ptr( at_complex_mode ,alias_at_complex_mode ,&__complex_mode);
 
   gen _keep_algext(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG &&  g.subtype==-1) return  g;
-    gen args(g);
-    if (g.type==_DOUBLE_)
-      args=int(g._DOUBLE_val);    
-    if (args.type!=_INT_)
-      return keep_algext(contextptr);
-    keep_algext((args.val)!=0,contextptr);
-    return args;
+    return mode_args(g,keep_algext(contextptr));
   }
   static const char _keep_algext_s []="keep_algext";
   static define_unary_function_eval2 (__keep_algext,&_keep_algext,_keep_algext_s,&printasDigits);
@@ -5797,28 +5786,14 @@ namespace giac {
   define_unary_function_ptr( at_proba_epsilon ,alias_at_proba_epsilon ,&__proba_epsilon);
 
   gen _complex_variables(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG &&  g.subtype==-1) return  g;
-    gen args(g);
-    if (g.type==_DOUBLE_)
-      args=int(g._DOUBLE_val);    
-    if (args.type!=_INT_)
-      return complex_variables(contextptr);
-    complex_variables((args.val)!=0,contextptr);
-    return args;
+    return mode_args(g,complex_variables(contextptr));
   }
   static const char _complex_variables_s []="complex_variables";
   static define_unary_function_eval2 (__complex_variables,&_complex_variables,_complex_variables_s,&printasDigits);
   define_unary_function_ptr( at_complex_variables ,alias_at_complex_variables ,&__complex_variables);
 
   gen _approx_mode(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG &&  g.subtype==-1) return  g;
-    gen args(g);
-    if (g.type==_DOUBLE_)
-      args=int(g._DOUBLE_val);
-    if (args.type!=_INT_)
-      return approx_mode(contextptr);
-    approx_mode((args.val)!=0,contextptr);
-    return args;
+    return mode_args(g,approx_mode(contextptr));
   }
   static const char _approx_mode_s []="approx_mode";
   static define_unary_function_eval2 (__approx_mode,&_approx_mode,_approx_mode_s,&printasDigits);

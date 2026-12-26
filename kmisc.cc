@@ -4448,46 +4448,33 @@ static define_unary_function_eval (__set_language,&_scatterplot,_set_language_s)
   static define_unary_function_eval (__mean,&_mean,_mean_s);
   define_unary_function_ptr5( at_mean ,alias_at_mean,&__mean,0,true);
 
-  gen _stddev(const gen & g,GIAC_CONTEXT){
+  static gen stddev_args(const gen & g,int k,GIAC_CONTEXT){
     if ( g.type==_STRNG && g.subtype==-1) return  g;
     if (g.type==_VECT && g.subtype==_SEQ__VECT)
-      return stddevmean(g,1,contextptr);
+      return stddevmean(g,k,contextptr);
     vecteur v(gen2vecteur(g));
     if (!ckmatrix(v))
-      return stddev(mtran(vecteur(1,v)),true,1)[0];
+      return stddev(mtran(vecteur(1,v)),true,k)[0];
     else
-      v=stddev(v,true,1);
+      v=stddev(v,true,k);
     return v;
+  }
+  gen _stddev(const gen & g,GIAC_CONTEXT){
+    return stddev_args(g,1,contextptr);
   }
   static const char _stddev_s []="stddev";
   static define_unary_function_eval (__stddev,&_stddev,_stddev_s);
   define_unary_function_ptr5( at_stddev ,alias_at_stddev,&__stddev,0,true);
 
   gen _stdDev(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG && g.subtype==-1) return  g;
-    if (g.type==_VECT && g.subtype==_SEQ__VECT)
-      return stddevmean(g,2,contextptr);
-    vecteur v(gen2vecteur(g));
-    if (!ckmatrix(v))
-      return stddev(mtran(vecteur(1,v)),true,2)[0];
-    else
-      v=stddev(v,true,2);
-    return v;
+    return stddev_args(g,2,contextptr);
   }
   static const char _stdDev_s []="stdDev";
   static define_unary_function_eval (__stdDev,&_stdDev,_stdDev_s);
   define_unary_function_ptr5( at_stdDev ,alias_at_stdDev,&__stdDev,0,true);  
 
   gen _variance(const gen & g,GIAC_CONTEXT){
-    if ( g.type==_STRNG && g.subtype==-1) return  g;
-    if (g.type==_VECT && g.subtype==_SEQ__VECT)
-      return stddevmean(g,3,contextptr);
-    vecteur v(gen2vecteur(g));
-    if (!ckmatrix(v))
-      return stddev(mtran(vecteur(1,v)),true,3)[0];
-    else
-      v=stddev(v,true,3);
-    return v;
+    return stddev_args(g,3,contextptr);
   }
   static const char _variance_s []="variance";
 static define_unary_function_eval (__variance,&_variance,_variance_s);

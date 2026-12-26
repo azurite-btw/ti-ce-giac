@@ -3179,51 +3179,10 @@ namespace giac {
     return res;
   }
 
-  gen ratnormal(const gen & e,GIAC_CONTEXT){
+  static gen ratnormal_(const gen & e,bool rec,GIAC_CONTEXT){ // rec: the arguments of the functions in e too
     // COUT << e << "\n";
     if (e.type==_VECT)
-      return apply(e,ratnormal,contextptr);
-    if (e.type==_FRAC){
-      gen n=e._FRACptr->num;
-      gen d=e._FRACptr->den;
-      simplify(n,d);
-      if (is_one(d))
-	return n;
-      if (is_minus_one(d))
-	return -n;
-      if (is_zero(d)){
-	if (is_zero(n))
-	  return undef;
-	else
-	  return unsigned_inf;
-      }
-      if (is_zero(n))
-	return zero;
-      return fraction(n,d);
-    }
-    if (e.type!=_SYMB && e.type!=_MOD)
-      return e;
-    if (is_inf(e) || is_undef(e) )
-      return e;
-    matrice l; lvar(e,l);
-    if (l.size()>1) l=sort1(l);
-    gen fg=e2r(e,l,contextptr); // ok
-    if (fg.type==_FRAC && fg._FRACptr->num.type==_FRAC){
-      fraction f(fg._FRACptr->num._FRACptr->num,fg._FRACptr->den*fg._FRACptr->num._FRACptr->den);
-      f.normal();
-      return r2sym(f,l,contextptr); // ok
-    }
-    if (fg.type==_FRAC && fg._FRACptr->den.type==_CPLX){
-      gen tmp=conj(fg._FRACptr->den,contextptr);
-      fg._FRACptr->num = fg._FRACptr->num * tmp;
-      fg._FRACptr->den = fg._FRACptr->den * tmp;
-    }
-    return r2sym(fg,l,contextptr);
-  }
-  gen recursive_ratnormal(const gen & e,GIAC_CONTEXT){
-    // COUT << e << "\n";
-    if (e.type==_VECT)
-      return apply(e,recursive_ratnormal,contextptr);
+      return apply(e,rec?recursive_ratnormal:ratnormal,contextptr);
     if (e.type==_FRAC){
       gen n=e._FRACptr->num;
       gen d=e._FRACptr->den;
@@ -3249,7 +3208,7 @@ namespace giac {
     matrice l; lvar(e,l);
     if (l.size()>1) l=sort1(l);
     gen fg=e2r(e,l,contextptr);
-    for (unsigned i=0;i<l.size();++i){
+    if (rec) for (unsigned i=0;i<l.size();++i){
       if (l[i].type==_SYMB)
 	l[i]=l[i]._SYMBptr->sommet(recursive_ratnormal(l[i]._SYMBptr->feuille,contextptr),contextptr);
     }
@@ -3264,6 +3223,12 @@ namespace giac {
       fg._FRACptr->den = fg._FRACptr->den * tmp;
     }
     return r2sym(fg,l,contextptr);
+  }
+  gen ratnormal(const gen & e,GIAC_CONTEXT){
+    return ratnormal_(e,false,contextptr);
+  }
+  gen recursive_ratnormal(const gen & e,GIAC_CONTEXT){
+    return ratnormal_(e,true,contextptr);
   }
   gen rationalgcd(const gen & a, const gen & b,GIAC_CONTEXT){
     gen A,B,C,D;
@@ -3888,13 +3853,8 @@ namespace giac {
   define_unary_function_ptr5( at_factor ,alias_at_factor,&__factor,0,true);
 
   static const char _collect_s []="collect";
-  gen _collect(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_collect(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_collect,contextptr);
+  static gen conv_collect(const gen & args,GIAC_CONTEXT){
+    gen res;
     if (args.type==_VECT && args.subtype==_SEQ__VECT && args._VECTptr->size()>=2&& args._VECTptr->front().type!=_VECT){
       vecteur v(args._VECTptr->begin()+1,args._VECTptr->end());
       res=_symb2poly(args,contextptr);
@@ -3905,6 +3865,9 @@ namespace giac {
     }
     res=factorcollect(args,false,contextptr);
     return res;
+  }
+  gen _collect(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_collect,conv_collect,contextptr);
   }
   static define_unary_function_eval (__collect,&_collect,_collect_s);
   define_unary_function_ptr5( at_collect ,alias_at_collect,&__collect,0,true);

@@ -1003,18 +1003,22 @@ namespace giac {
     return tmp;
   }
 
+  // what the conversion commands share: self in a function's body or on both sides of an equation, else work
+  gen conv_args(const gen & args,gen (* self)(const gen &,GIAC_CONTEXT),gen (* work)(const gen &,GIAC_CONTEXT),GIAC_CONTEXT){
+    if ( args.type==_STRNG && args.subtype==-1) return  args;
+    gen var,res;
+    if (is_algebraic_program(args,var,res))
+      return symb_prog3(var,0,self(res,contextptr));
+    if (is_equal(args))
+      return apply_to_equal(args,self,contextptr);
+    return work(args,contextptr);
+  }
   gen halftan(const gen & e,GIAC_CONTEXT){
     return subst(e,sincostan_tab,halftan_tab,false,contextptr);
   }
 
   gen _halftan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_halftan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_halftan,contextptr);
-    return halftan(args,contextptr);
+    return conv_args(args,_halftan,halftan,contextptr);
   }
   static const char _halftan_s []="halftan";
   static define_unary_function_eval (__halftan,&_halftan,_halftan_s);
@@ -1071,13 +1075,7 @@ namespace giac {
     return subst(e,sinhcoshtanh_tab,hyp2exp_tab,false,contextptr);
   }
   gen _hyp2exp(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_hyp2exp(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_hyp2exp,contextptr);
-    return hyp2exp(args,contextptr);
+    return conv_args(args,_hyp2exp,hyp2exp,contextptr);
   }
   static const char _hyp2exp_s []="hyp2exp";
   static define_unary_function_eval (__hyp2exp,&_hyp2exp,_hyp2exp_s);
@@ -1096,13 +1094,7 @@ namespace giac {
       return e;
   }
   gen _sincos(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_sincos(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_sincos,contextptr);
-    return sincos(args,contextptr);
+    return conv_args(args,_sincos,sincos,contextptr);
   }
   static const char _sincos_s []="sincos";
   static define_unary_function_eval (__sincos,&_sincos,_sincos_s);
@@ -1116,13 +1108,7 @@ namespace giac {
       return e;
   }
   gen _trig2exp(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_trig2exp(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_trig2exp,contextptr);
-    return trig2exp(args,contextptr);
+    return conv_args(args,_trig2exp,trig2exp,contextptr);
   }
   static const char _trig2exp_s []="trig2exp";
   static define_unary_function_eval (__trig2exp,&_trig2exp,_trig2exp_s);
@@ -1149,13 +1135,7 @@ namespace giac {
     return subst(e,asin_tab,asin2acos_tab,false,contextptr);
   }
   gen _asin2acos(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_asin2acos(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_asin2acos,contextptr);
-    return asin2acos(args,contextptr);
+    return conv_args(args,_asin2acos,asin2acos,contextptr);
   }
   static const char _asin2acos_s []="asin2acos";
   static define_unary_function_eval (__asin2acos,&_asin2acos,_asin2acos_s);
@@ -1165,13 +1145,7 @@ namespace giac {
     return subst(e,asin_tab,asin2atan_tab,false,contextptr);
   }
   gen _asin2atan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_asin2atan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_asin2atan,contextptr);
-    return asin2atan(args,contextptr);
+    return conv_args(args,_asin2atan,asin2atan,contextptr);
   }
   static const char _asin2atan_s []="asin2atan";
   static define_unary_function_eval (__asin2atan,&_asin2atan,_asin2atan_s);
@@ -1197,13 +1171,7 @@ namespace giac {
     return subst(e,acos_tab,acos2atan_tab,false,contextptr);
   }
   gen _acos2atan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_acos2atan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_acos2atan,contextptr);
-    return acos2atan(args,contextptr);
+    return conv_args(args,_acos2atan,acos2atan,contextptr);
   }
   static const char _acos2atan_s []="acos2atan";
   static define_unary_function_eval (__acos2atan,&_acos2atan,_acos2atan_s);
@@ -1213,13 +1181,7 @@ namespace giac {
     return subst(e,atan_tab,atan2asin_tab,false,contextptr);
   }
   gen _atan2asin(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_atan2asin(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_atan2asin,contextptr);
-    return atan2asin(args,contextptr);
+    return conv_args(args,_atan2asin,atan2asin,contextptr);
   }
   static const char _atan2asin_s []="atan2asin";
   static define_unary_function_eval (__atan2asin,&_atan2asin,_atan2asin_s);
@@ -1229,13 +1191,7 @@ namespace giac {
     return subst(e,atan_tab,atan2acos_tab,false,contextptr);
   }
   gen _atan2acos(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_atan2acos(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_atan2acos,contextptr);
-    return atan2acos(args,contextptr);
+    return conv_args(args,_atan2acos,atan2acos,contextptr);
   }
   static const char _atan2acos_s []="atan2acos";
   static define_unary_function_eval (__atan2acos,&_atan2acos,_atan2acos_s);
@@ -1248,13 +1204,7 @@ namespace giac {
       return e;
   }
   gen _atrig2ln(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_atrig2ln(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_atrig2ln,contextptr);
-    return atrig2ln(args,contextptr);
+    return conv_args(args,_atrig2ln,atrig2ln,contextptr);
   }
   static const char _atrig2ln_s []="atrig2ln";
   static define_unary_function_eval (__atrig2ln,&_atrig2ln,_atrig2ln_s);
@@ -2117,13 +2067,7 @@ namespace giac {
     return g;
   }
   gen _tsimplify(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tsimplify(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_tsimplify,contextptr);
-    return tsimplify(args,contextptr);
+    return conv_args(args,_tsimplify,tsimplify,contextptr);
   }
   static const char _tsimplify_s []="tsimplify";
   static define_unary_function_eval (__tsimplify,&_tsimplify,_tsimplify_s);
@@ -2700,15 +2644,12 @@ namespace giac {
   gen trigcos(const gen & e,GIAC_CONTEXT){
     return subst(simplifier(e,contextptr),pow_tab,trigcos_tab,false,contextptr);
   }
-  gen _trigcos(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_trigcos(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_trigcos,contextptr);
+  static gen conv_trigcos(const gen & args,GIAC_CONTEXT){
     gen g=ratnormal(_tan2sincos(args,contextptr),contextptr);
     return normal(trigcos(g,contextptr),contextptr);
+  }
+  gen _trigcos(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_trigcos,conv_trigcos,contextptr);
   }
   static const char _trigcos_s []="trigcos";
   static define_unary_function_eval (__trigcos,&_trigcos,_trigcos_s);
@@ -2717,15 +2658,12 @@ namespace giac {
   gen trigsin(const gen & e,GIAC_CONTEXT){
     return subst(simplifier(e,contextptr),pow_tab,trigsin_tab,false,contextptr);
   }
-  gen _trigsin(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_trigsin(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_trigsin,contextptr);
+  static gen conv_trigsin(const gen & args,GIAC_CONTEXT){
     gen g=ratnormal(_tan2sincos(args,contextptr),contextptr);
     return normal(trigsin(g,contextptr),contextptr);
+  }
+  gen _trigsin(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_trigsin,conv_trigsin,contextptr);
   }
   static const char _trigsin_s []="trigsin";
   static define_unary_function_eval (__trigsin,&_trigsin,_trigsin_s);
@@ -2735,15 +2673,12 @@ namespace giac {
     return subst(simplifier(e,contextptr),pow_tab,trigtan_tab,false,contextptr);
   }
   gen _sin2costan(const gen & args,GIAC_CONTEXT);
-  gen _trigtan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_trigtan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_trigtan,contextptr);
+  static gen conv_trigtan(const gen & args,GIAC_CONTEXT){
     gen g=ratnormal(_sin2costan(args,contextptr),contextptr);
     return normal(trigtan(g,contextptr),contextptr);
+  }
+  gen _trigtan(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_trigtan,conv_trigtan,contextptr);
   }
   static const char _trigtan_s []="trigtan";
   static define_unary_function_eval (__trigtan,&_trigtan,_trigtan_s);
@@ -2753,13 +2688,7 @@ namespace giac {
     return subst(e,tan_tab,tan2sincos_tab,false,contextptr);
   }
   gen _tan2sincos(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-     gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tan2sincos(res,contextptr));
-   if (is_equal(args))
-      return apply_to_equal(args,_tan2sincos,contextptr);
-    return tan2sincos(args,contextptr);
+    return conv_args(args,_tan2sincos,tan2sincos,contextptr);
   }
   static const char _tan2sincos_s []="tan2sincos";
   static define_unary_function_eval (__tan2sincos,&_tan2sincos,_tan2sincos_s);
@@ -2774,13 +2703,7 @@ namespace giac {
     return subst(e,sin_v,sin2costan_v,false,contextptr);
   }
   gen _sin2costan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_sin2costan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_sin2costan,contextptr);
-    return sin2_costan(args,contextptr);
+    return conv_args(args,_sin2costan,sin2_costan,contextptr);
   }
   static const char _sin2costan_s []="sin2costan";
   static define_unary_function_eval (__sin2costan,&_sin2costan,_sin2costan_s);
@@ -2795,13 +2718,7 @@ namespace giac {
     return subst(e,cos_v,cos2sintan_v,false,contextptr);
   }
   gen _cos2sintan(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_cos2sintan(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_cos2sintan,contextptr);
-    return cos2sintan(args,contextptr);
+    return conv_args(args,_cos2sintan,cos2sintan,contextptr);
   }
   static const char _cos2sintan_s []="cos2sintan";
   static define_unary_function_eval (__cos2sintan,&_cos2sintan,_cos2sintan_s);
@@ -2811,13 +2728,7 @@ namespace giac {
     return subst(e,tan_tab,tan2sincos2_tab,false,contextptr);
   }
   gen _tan2sincos2(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tan2sincos2(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_tan2sincos2,contextptr);
-    return tan2sincos2(args,contextptr);
+    return conv_args(args,_tan2sincos2,tan2sincos2,contextptr);
   }
   static const char _tan2sincos2_s []="tan2sincos2";
   static define_unary_function_eval (__tan2sincos2,&_tan2sincos2,_tan2sincos2_s);
@@ -2827,13 +2738,7 @@ namespace giac {
     return subst(e,tan_tab,tan2cossin2_tab,false,contextptr);
   }
   gen _tan2cossin2(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tan2cossin2(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_tan2cossin2,contextptr);
-    return tan2cossin2(args,contextptr);
+    return conv_args(args,_tan2cossin2,tan2cossin2,contextptr);
   }
   static const char _tan2cossin2_s []="tan2cossin2";
   static define_unary_function_eval (__tan2cossin2,&_tan2cossin2,_tan2cossin2_s);
@@ -2890,14 +2795,11 @@ namespace giac {
   gen tcollect(const gen & args,GIAC_CONTEXT){
     return tcollect(args,true,contextptr);
   }
-  gen _tcollect(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tcollect(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_tcollect,contextptr);
+  static gen conv_tcollect(const gen & args,GIAC_CONTEXT){
     return apply(args,contextptr,tcollect);
+  }
+  gen _tcollect(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_tcollect,conv_tcollect,contextptr);
   }
   static const char _tcollect_s []="tcollect";
   static define_unary_function_eval (__tcollect,&_tcollect,_tcollect_s);
@@ -2906,14 +2808,11 @@ namespace giac {
   gen tcollectsin(const gen & args,GIAC_CONTEXT){
     return tcollect(args,false,contextptr);
   }
-  gen _tcollectsin(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_tcollectsin(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_tcollectsin,contextptr);
+  static gen conv_tcollectsin(const gen & args,GIAC_CONTEXT){
     return apply(args,contextptr,tcollectsin);
+  }
+  gen _tcollectsin(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_tcollectsin,conv_tcollectsin,contextptr);
   }
   static const char _tcollectsin_s []="tcollectsin";
   static define_unary_function_eval (__tcollectsin,&_tcollectsin,_tcollectsin_s);
@@ -3015,14 +2914,11 @@ namespace giac {
     }
     return res;
   }
-  gen _lncollect(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_lncollect(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_lncollect,contextptr);
+  static gen conv_lncollect(const gen & args,GIAC_CONTEXT){
     return apply(args,lncollect,contextptr);
+  }
+  gen _lncollect(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_lncollect,conv_lncollect,contextptr);
   }
   static const char _lncollect_s []="lncollect";
   static define_unary_function_eval (__lncollect,&_lncollect,_lncollect_s);
@@ -3031,14 +2927,11 @@ namespace giac {
   gen powexpand(const gen & e,GIAC_CONTEXT){
     return subst(e,pow_tab,powexpand_tab,false,contextptr);
   }
-  gen _powexpand(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_powexpand(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_powexpand,contextptr);
+  static gen conv_powexpand(const gen & args,GIAC_CONTEXT){
     return apply(args,powexpand,contextptr);
+  }
+  gen _powexpand(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_powexpand,conv_powexpand,contextptr);
   }
   static const char _powexpand_s []="powexpand";
   static define_unary_function_eval (__powexpand,&_powexpand,_powexpand_s);
@@ -3047,14 +2940,11 @@ namespace giac {
   gen exp2pow(const gen & e,GIAC_CONTEXT){
     return subst(e,exp_tab,exp2power_tab,false,contextptr);
   }
-  gen _exp2pow(const gen & args,GIAC_CONTEXT){
-    if ( args.type==_STRNG && args.subtype==-1) return  args;
-    gen var,res;
-    if (is_algebraic_program(args,var,res))
-      return symb_prog3(var,0,_exp2pow(res,contextptr));
-    if (is_equal(args))
-      return apply_to_equal(args,_exp2pow,contextptr);
+  static gen conv_exp2pow(const gen & args,GIAC_CONTEXT){
     return apply(args,exp2pow,contextptr);
+  }
+  gen _exp2pow(const gen & args,GIAC_CONTEXT){
+    return conv_args(args,_exp2pow,conv_exp2pow,contextptr);
   }
   static const char _exp2pow_s []="exp2pow";
   static define_unary_function_eval (__exp2pow,&_exp2pow,_exp2pow_s);

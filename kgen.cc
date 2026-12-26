@@ -11774,8 +11774,8 @@ namespace giac {
     return tmp;
   }
 
-  string hexa_print_ZINT(const mpz_t & a){
-    size_t l=mpz_sizeinbase (a, 16) + 2;
+  static string base_print_ZINT(const mpz_t & a,int base,const char * start){
+    size_t l=mpz_sizeinbase (a, base) + 2;
     if (l>unsigned(MAX_PRINTABLE_ZINT))
       return "Integer_too_large";
 #if defined( VISUALC ) || defined( BESTA_OS )
@@ -11783,90 +11783,31 @@ namespace giac {
 #else
     char s[l];
 #endif
-    string res("0x");
+    string res(start);
 #ifdef USE_GMP_REPLACEMENTS
     if (mpz_sgn(a) == -1){
       mpz_t tmpint;
       mpz_init(tmpint);
       mpz_neg(tmpint, a);
-      mpz_get_str(s,16,tmpint);
+      mpz_get_str(s,base,tmpint);
       mpz_clear(tmpint);
       
       res = "-" + res + s;
     }
     else {
-      mpz_get_str(s,16,a);
+      mpz_get_str(s,base,a);
       res += s;
     }
 #else
-    mpz_get_str (s,16,a) ;
+    mpz_get_str (s,base,a) ;
     res += s;
 #endif // USE_GMP_REPLACEMENTS
 
     return res;
   }
-
-  string octal_print_ZINT(const mpz_t & a){
-    size_t l=mpz_sizeinbase (a, 8) + 2;
-    if (l>unsigned(MAX_PRINTABLE_ZINT))
-      return "Integer_too_large";
-#if defined( VISUALC ) || defined( BESTA_OS )
-    ALLOCA(char, s, l);//char * s = ( char * )alloca( l );
-#else
-    char s[l];
-#endif
-    string res("0");
-#ifdef USE_GMP_REPLACEMENTS
-    if (mpz_sgn(a) == -1){
-      mpz_t tmpint;
-      mpz_init(tmpint);
-      mpz_neg(tmpint, a);
-      mpz_get_str(s,8,tmpint);
-      mpz_clear(tmpint);
-      res = "-" + res + s;
-    }
-    else {
-      mpz_get_str(s,8,a);
-      res += s;
-    }
-#else
-    mpz_get_str (s,8,a) ;
-    res += s;
-#endif // USE_GMP_REPLACEMENTS
-
-    return res;
-  }
-
-  string binary_print_ZINT(const mpz_t & a){
-    size_t l=mpz_sizeinbase (a, 2) + 2;
-    if (l>unsigned(MAX_PRINTABLE_ZINT))
-      return "Integer_too_large";
-#if defined( VISUALC ) || defined( BESTA_OS )
-    ALLOCA(char, s, l);//char * s = ( char * )alloca( l );
-#else
-    char s[l];
-#endif
-    string res("0b");
-#ifdef USE_GMP_REPLACEMENTS
-    if (mpz_sgn(a) == -1){
-      mpz_t tmpint;
-      mpz_init(tmpint);
-      mpz_neg(tmpint, a);
-      mpz_get_str(s,2,tmpint);
-      mpz_clear(tmpint);
-      res = "-" + res + s;
-    }
-    else {
-      mpz_get_str(s,2,a);
-      res += s;
-    }
-#else
-    mpz_get_str (s,2,a) ;
-    res += s;
-#endif // USE_GMP_REPLACEMENTS
-
-    return res;
-  }
+  string hexa_print_ZINT(const mpz_t & a){ return base_print_ZINT(a,16,"0x"); }
+  string octal_print_ZINT(const mpz_t & a){ return base_print_ZINT(a,8,"0"); }
+  string binary_print_ZINT(const mpz_t & a){ return base_print_ZINT(a,2,"0b"); }
 
   string printinner_VECT(const vecteur & v, int subtype,GIAC_CONTEXT){
     string s;
