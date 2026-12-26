@@ -1516,18 +1516,21 @@ namespace giac {
 
   // Complete a list of prime together factors primeargs such that
   // a is a product of these factors
-  static void decompose(const gen &a_orig,vecteur & primeargs,vecteur & extargs,int begin,const vecteur & vars,GIAC_CONTEXT){
+  // false: no end (FlowCE: a gcd with a square root in it can stay as it is after the division)
+  static bool decompose(const gen &a_orig,vecteur & primeargs,vecteur & extargs,int begin,const vecteur & vars,GIAC_CONTEXT,int depth=0){
+    if (depth>8 || ctrl_c || interrupted)
+      return false;
     if (is_unit(a_orig))
-      return;
+      return true;
     if (is_algebraic_extension(a_orig)){
       vecteur coeffs;
       if (!ext_relation(a_orig,extargs,vars,coeffs,contextptr))
 	extargs.push_back(a_orig);
-      return;
+      return true;
     }
     if (primeargs.empty()){
       primeargs.push_back(a_orig);
-      return;
+      return true;
     }
     gen a(a_orig);
     for (int i=begin;i<signed(primeargs.size());){
@@ -1543,10 +1546,12 @@ namespace giac {
 	primeargs[i]=g;
 	continue;
       }
-      decompose(g,primeargs,extargs,i,vars,contextptr);
+      if (!decompose(g,primeargs,extargs,i,vars,contextptr,depth+1))
+	return false;
     }
     if (!is_unit(a))
       primeargs.push_back(a);
+    return true;
   }
 
   static gen branch_evalf(const gen & g,GIAC_CONTEXT){
@@ -1976,8 +1981,10 @@ namespace giac {
       for (int i=0;i<s;++i){
 	// check for common factors between argln[i] and primeargs
 	fxnd(argln[i],num,den);
-	decompose(num,primeargs,extargs,0,vars,contextptr);
-	decompose(den,primeargs,extargs,0,vars,contextptr);
+	if (!decompose(num,primeargs,extargs,0,vars,contextptr))
+	  return e;
+	if (!decompose(den,primeargs,extargs,0,vars,contextptr))
+	  return e;
       }
       // now rewrite ln[argln[i]] as a sum of ln[primeargs[]]
       // int p=primeargs.size();
