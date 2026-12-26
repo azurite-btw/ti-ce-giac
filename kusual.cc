@@ -5857,7 +5857,7 @@ double my_tan(double arg){
       d=dn;
     }
     else {
-      if (aan.type==_POLY){
+      if ((aan.type==_POLY && !is_zero(bbn)) || is_zero(aan)){
 	u=zero;
 	v=plus_one;
 	d=bbn;

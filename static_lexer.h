@@ -6,7 +6,9 @@
 #ifdef WITH_QUAD
 {"a2q",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"abcuv",0,9,13},
+#endif
 {"about",0,9,13},
 {"abs",0,9,13},
 {"acos",0,9,13},
@@ -439,7 +441,9 @@
 {"hold",0| 1,9,13},
 {"horner",0,9,13},
 {"hyp2exp",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"iabcuv",0,9,13},
+#endif
 //{"ibasis",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"ibpdv",0,9,13},

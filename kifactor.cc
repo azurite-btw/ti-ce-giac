@@ -1317,7 +1317,8 @@ namespace giac {
     gen u,v,w;
     egcd(a1,b1,u,v,w);
     vecteur r(2);
-    r[0]=smod(u*c1,b);
+    if (is_zero(b1)){ r[0]=c/a; r[1]=0; return r; }
+    r[0]=smod(u*c1*w,is_positive(b1,contextptr)?b1:-b1); // (smod of a large number needs a positive one; w: -1 for two negative numbers; the smallest u; giac: modulo b)
     r[1]=iquo(c-r[0]*a,b);
     return r;
   }

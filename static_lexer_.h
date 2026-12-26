@@ -6,7 +6,9 @@ at_Kronecker,
 #ifdef WITH_QUAD
 at_a2q,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_abcuv,
+#endif
 at_about,
 at_abs,
 at_acos,
@@ -439,7 +441,9 @@ at_histogram,
 at_hold,
 at_horner,
 at_hyp2exp,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_iabcuv,
+#endif
 //at_ibasis,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_ibpdv,
