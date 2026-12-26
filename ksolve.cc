@@ -2712,6 +2712,11 @@ namespace giac {
     return f.type==_DOUBLE_?f._DOUBLE_val:nan();
   }
 
+  // a number, not nan or infinity (by comparisons: on the calculator nan-nan is 0)
+  static bool is_num(double v){ return v>=-1e38 && v<=1e38; }
+
+  static double solve_eps(){ return 16*(sizeof(double)<8?1.2e-7:2.2e-16); }
+
   // A root between a and b where e only touches 0, cos(x)-1 at 2*pi: there its derivative de (undef:
   // worked out here) changes sign. undef: none
   static gen touching_root(const gen & e,gen & de,const gen & x,const gen & a,const gen & b,GIAC_CONTEXT){
@@ -2723,7 +2728,7 @@ namespace giac {
     const vecteur v=bisection_solver_sr(de,x,a,b,z,da,db,contextptr);
     if (v.empty()) return undef;
     // 0 there: far below its values around, or as small as the rounding of x or of its terms (e^x-x-1: of 1 and 1)
-    const double eps=16*(sizeof(double)<8?1.2e-7:2.2e-16),c=std::fabs(eval_at(e,x,v[0],contextptr));
+    const double eps=solve_eps(),c=std::fabs(eval_at(e,x,v[0],contextptr));
     double most=std::fabs(da*evalf_double(v[0],1,contextptr)._DOUBLE_val);
     if (e.is_symb_of_sommet(at_plus)){
       const vecteur t(gen2vecteur(e._SYMBptr->feuille));
@@ -2731,6 +2736,78 @@ namespace giac {
     }
     if (!(c<=1e-8*std::fabs(eval_at(e,x,a,contextptr)) || c<=1e-8*std::fabs(eval_at(e,x,b,contextptr)) || c<=eps*most)) return undef;
     return is_greater(gen(eps)*(b-a),abs(v[0],contextptr),contextptr)?gen(0.0):v[0];
+  }
+
+  // e is 0 at a, a bound of the search: exactly, or as near as a's rounding allows (sin(x) at pi); not
+  // where e is too small for a number (e^(-x^2) at 30: 0 at the next sample a1 too)
+  static bool zero_at(const gen & e,gen & de,const gen & x,const gen & a,const gen & a1,GIAC_CONTEXT){
+    const double y=std::fabs(eval_at(e,x,a,contextptr));
+    if (y==0) return eval_at(e,x,a1,contextptr)!=0;
+    if (is_undef(de)) de=derive(e,x,contextptr);
+    return !is_undef(de) && y<=solve_eps()*std::fabs(eval_at(de,x,a,contextptr)*a._DOUBLE_val);
+  }
+
+  // e is a real number on a side of a too (x/sqrt(x-3) is not around 0, where it is 0/(sqrt(3)*i))
+  static bool real_near(const gen & e,const gen & x,const gen & a,const gen & h,GIAC_CONTEXT){
+    return is_num(eval_at(e,x,a-h,contextptr)) || is_num(eval_at(e,x,a+h,contextptr));
+  }
+
+  // e goes to 0 at c, the edge of its domain, from the side of g (16 times the rounding there): as a square root or faster
+  static bool to_zero(const gen & e,const gen & x,double c,double g,GIAC_CONTEXT){
+    const double y=eval_at(e,x,c,contextptr),y4=eval_at(e,x,c+4*g,contextptr),y16=eval_at(e,x,c+16*g,contextptr);
+    if (y==0) return true;
+    return is_num(y) && is_num(y4) && is_num(y16) && (std::fabs(y)<=std::fabs(y16)/100 || std::fabs(2*y4-y16)<=.15*std::fabs(y16-y4));
+  }
+
+  // e is a real number at p and none at q: the last place between them where it is one goes to p, its value to fp.
+  // True if it is a root (sqrt(x-2) at 2; not x*ln(x) at 0, outside of the domain)
+  static bool domain_edge(const gen & e,const gen & x,gen & p,const gen & q,gen & fp,GIAC_CONTEXT){
+    double r=p._DOUBLE_val,s=q._DOUBLE_val,y=fp._DOUBLE_val;
+    const double w=std::fabs(r-s),side=r>s?1:-1;
+    for (int n=0;n<64;++n){
+      const double m=(r+s)/2;
+      if (m==r || m==s) break;
+      const double v=eval_at(e,x,m,contextptr);
+      if (is_num(v)){ r=m; y=v; } else s=m;
+    }
+    if (std::fabs(r)<=solve_eps()*w){
+      const double v=eval_at(e,x,0.0,contextptr);
+      if (is_num(v)){ r=0; y=v; }
+    }
+    p=r; fp=y;
+    if (y==0) return true;
+    const double g=side*std::max(16*std::fabs(r-s),solve_eps()*std::fabs(r));
+    if (16*std::fabs(g)>w || !to_zero(e,x,r,g,contextptr)) return false;
+    const vecteur l(lop(e,at_ln)),u(lop(e,at_inv)),v(lop(e,at_pow));
+    for (unsigned i=0;i<l.size();++i) if (to_zero(l[i]._SYMBptr->feuille,x,r,g,contextptr)) return false;
+    for (unsigned i=0;i<u.size();++i) if (to_zero(u[i]._SYMBptr->feuille,x,r,g,contextptr)) return false;
+    for (unsigned i=0;i<v.size();++i) if (eval_at(v[i]._SYMBptr->feuille[1],x,r,contextptr)<0 && to_zero(v[i]._SYMBptr->feuille[0],x,r,g,contextptr)) return false;
+    return true;
+  }
+
+  // The search starts at p, its value fp; out: its bound was outside of the domain, q the last place tried there. Then it
+  // starts at the edge, beside it for a pole. Else p is the bound, and may be the edge itself as nearly as it is rounded:
+  // sqrt(x-1/7) from 1/7 (q: a step before it). True if p is a root there
+  static bool from_edge(const gen & e,const gen & x,gen & p,gen & fp,const gen & q,bool out,GIAC_CONTEXT){
+    if (fp._DOUBLE_val==0) return out; // (the bound itself: zero_at)
+    gen c(p),fc(fp);
+    if (!out){
+      const double a=p._DOUBLE_val,b=q._DOUBLE_val,h=4*solve_eps()*std::fabs(a);
+      const double y=eval_at(e,x,a>b?a-h:a+h,contextptr);
+      if (is_num(y)) return false; // (it goes on there)
+      c=2*a-b;
+      fc=eval_at(e,x,c,contextptr);
+      if (!is_num(fc._DOUBLE_val)) return false;
+      return domain_edge(e,x,c,gen(a>b?a-h:a+h),fc,contextptr);
+    }
+    const bool z=domain_edge(e,x,c,q,fc,contextptr);
+    if (std::fabs(fc._DOUBLE_val)>1e3*std::max(1.0,std::fabs(fp._DOUBLE_val))){ // (a pole: near it)
+      c=c+(p-c)/64;
+      fc=eval_at(e,x,c,contextptr);
+      if (!is_num(fc._DOUBLE_val)) return false;
+    }
+    p=c; fp=fc;
+    return z;
   }
 
   // also sets iszero to -2 if endpoints have same sign, -1 if err or undef
@@ -2752,17 +2829,19 @@ namespace giac {
       decal=2*decal;
     }
     vecteur res;
+    gen de(undef); // the derivative, when it is needed
+    const gen abeg(a),bend(b);
 #ifndef NO_STDEXCEPT
     try {
 #endif
       for (;is_strictly_greater(b,a,contextptr);){
 	fa=subst(equation,var,a,false,contextptr);
 	fa=eval(fa,1,contextptr);
-	if (!is_zero(fa,contextptr))
+	if (fa.type==_CPLX || !is_zero(fa,contextptr)) // (1e-8*i: outside of the domain)
 	  break;
 	if (onlyone)
 	  return vecteur(1,a);
-	if (is_exactly_zero(a))
+	if (a==abeg && zero_at(equation,de,var,a,a+decal,contextptr))
 	  res.push_back(a);
 	a +=decal;
       }
@@ -2770,11 +2849,11 @@ namespace giac {
       for (;is_strictly_greater(b,a,contextptr);){
 	fb=subst(equation,var,b,false,contextptr);
 	fb=eval(fb,1,contextptr);
-	if (!is_zero(fb,contextptr))
+	if (fb.type==_CPLX || !is_zero(fb,contextptr)) // (1e-8*i: outside of the domain)
 	  break;
 	if (onlyone)
 	  return vecteur(1,b);
-	if (is_exactly_zero(b))
+	if (b==bend && zero_at(equation,de,var,b,b-decal,contextptr))
 	  res.push_back(b);
 	b -=decal;
       }
@@ -2787,22 +2866,24 @@ namespace giac {
 #endif
     int ntries=40;
     gen ab=(b-a)/ntries;
+    const bool ea=fa.type!=_DOUBLE_ || is_undef(fa),eb=fb.type!=_DOUBLE_ || is_undef(fb); // (outside of the domain there)
     if (fb.type!=_DOUBLE_ || is_undef(fb)){      
       for (int i=0;i<ntries;++i){
 	b -= ab;
 	fb=subst(equation,var,b,false,contextptr);
 	fb=eval(fb,1,contextptr);
-	if (fb.type==_DOUBLE_)
+	if (fb.type==_DOUBLE_ && real_near(equation,var,b,ab/64,contextptr))
 	  break;
       }
     }
+    const gen ob=b+ab;
     ab=(b-a)/ntries;
     if (fb.type==_DOUBLE_ && fa.type!=_DOUBLE_){
       for (int i=0;i<ntries;++i){
 	a += ab;
 	fa=subst(equation,var,a,false,contextptr);
 	fa=eval(fa,1,contextptr);
-	if (fa.type==_DOUBLE_)
+	if (fa.type==_DOUBLE_ && real_near(equation,var,a,ab/64,contextptr))
 	  break;
       }
     }
@@ -2811,6 +2892,12 @@ namespace giac {
       return vecteur(0);
     }
     double faorig=fa._DOUBLE_val,fborig=fb._DOUBLE_val;
+    if (!onlyone){ // from the edge itself
+      if (from_edge(equation,var,a,fa,ea?a-ab:abeg-decal,ea,contextptr)) res.push_back(a);
+      if (from_edge(equation,var,b,fb,eb?ob:bend+decal,eb,contextptr)) res.push_back(b);
+      if (faorig==0) faorig=1; // (a root: said above; they are the size of e in the test for poles)
+      if (fborig==0) fborig=1;
+    }
     if (onlyone){
       if (fa._DOUBLE_val*fb._DOUBLE_val>0){
 	bool test1=fa._DOUBLE_val>0;
@@ -2861,7 +2948,7 @@ namespace giac {
     // and searching a sign reversal in each
     decal=(b-a)/nstep;
     b=a+decal;
-    gen a1,f1,de(undef); // the sample before a
+    gen a1,f1; // the sample before a
     for (int i=0;i<nstep;++i, a1=a, f1=fa, a=b, fa=fb,b+=decal){
 #ifndef NO_STDEXCEPT
       try {
@@ -2874,10 +2961,22 @@ namespace giac {
 	continue;
       }
 #endif
-      if (fb.type!=_DOUBLE_ || fa.type!=_DOUBLE_)
+      const bool ra=fa.type==_DOUBLE_ && !is_undef(fa),rb=fb.type==_DOUBLE_ && !is_undef(fb);
+      if (!ra && !rb)
 	continue;
-      if (fb._DOUBLE_val==0){
-	res.push_back(b);
+      if (rb && fb._DOUBLE_val==0){
+	if (ra || real_near(equation,var,b,decal/64,contextptr))
+	  res.push_back(b);
+	continue;
+      }
+      if (ra!=rb){ // the edge of the domain between them: it, and the part on its side
+	if (ra && fa._DOUBLE_val==0) continue;
+	gen c=ra?a:b,fc=ra?fa:fb;
+	if (domain_edge(equation,var,c,ra?b:a,fc,contextptr)) res.push_back(c);
+	else if (fc._DOUBLE_val*(ra?fa:fb)._DOUBLE_val<0){
+	  const vecteur w=ra?bisection_solver_sr(equation,var,a,c,iszero,faorig,fborig,contextptr):bisection_solver_sr(equation,var,c,b,iszero,faorig,fborig,contextptr);
+	  if (iszero==1) res=mergevecteur(res,w);
+	}
 	continue;
       }
       if (fa._DOUBLE_val*fb._DOUBLE_val>0){
@@ -2893,8 +2992,12 @@ namespace giac {
 	res=mergevecteur(res,addres);
     }
     comprim(res);
-    for (int i=int(res.size())-1;i>0;--i) // (one root found on both its sides)
-      if (is_greater(decal,gen(1e6)*abs(res[i]-res[i-1],contextptr),contextptr)) res.erase(res.begin()+i);
+    for (unsigned i=1;i<res.size();++i) // (the bounds' and edges' came first)
+      for (unsigned j=i;j && is_strictly_greater(res[j-1],res[j],contextptr);--j) swapgen(res[j-1],res[j]);
+    for (int i=int(res.size())-1;i>0;--i){ // (one root found on both its sides)
+      const gen d=abs(res[i]-res[i-1],contextptr);
+      if (is_greater(decal,gen(1e6)*d,contextptr) || is_greater(gen(4*solve_eps())*abs(res[i],contextptr),d,contextptr)) res.erase(res.begin()+i);
+    }
     return res;
   }
 
