@@ -1294,6 +1294,7 @@ namespace giac {
     }
     else
       v=lvar(arg);
+    if (v.empty()) return arg; // (17/5)
     gen g=e2r(args,v,contextptr);
     gen a,b;
     fxnd(g,a,b);

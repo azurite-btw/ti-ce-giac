@@ -2698,6 +2698,41 @@ namespace giac {
     return vecteur(1,(a+b)/2);
   }
 
+  static double eval_at(const gen & e,const gen & x,const gen & a,GIAC_CONTEXT){ // nan: not a real number
+    gen f;
+#ifndef NO_STDEXCEPT
+    try {
+#endif
+      f=evalf_double(eval(subst(e,x,a,false,contextptr),1,contextptr),1,contextptr);
+#ifndef NO_STDEXCEPT
+    } catch (std::runtime_error & ){
+      last_evaled_argptr(contextptr)=NULL;
+    }
+#endif
+    return f.type==_DOUBLE_?f._DOUBLE_val:nan();
+  }
+
+  // A root between a and b where e only touches 0, cos(x)-1 at 2*pi: there its derivative de (undef:
+  // worked out here) changes sign. undef: none
+  static gen touching_root(const gen & e,gen & de,const gen & x,const gen & a,const gen & b,GIAC_CONTEXT){
+    if (is_undef(de)) de=derive(e,x,contextptr);
+    if (is_undef(de)) return undef;
+    const double da=eval_at(de,x,a,contextptr),db=eval_at(de,x,b,contextptr);
+    if (!(da*db<0)) return undef;
+    int z=0;
+    const vecteur v=bisection_solver_sr(de,x,a,b,z,da,db,contextptr);
+    if (v.empty()) return undef;
+    // 0 there: far below its values around, or as small as the rounding of x or of its terms (e^x-x-1: of 1 and 1)
+    const double eps=16*(sizeof(double)<8?1.2e-7:2.2e-16),c=std::fabs(eval_at(e,x,v[0],contextptr));
+    double most=std::fabs(da*evalf_double(v[0],1,contextptr)._DOUBLE_val);
+    if (e.is_symb_of_sommet(at_plus)){
+      const vecteur t(gen2vecteur(e._SYMBptr->feuille));
+      for (unsigned i=0;i<t.size();++i) most=std::max(most,std::fabs(eval_at(t[i],x,v[0],contextptr)));
+    }
+    if (!(c<=1e-8*std::fabs(eval_at(e,x,a,contextptr)) || c<=1e-8*std::fabs(eval_at(e,x,b,contextptr)) || c<=eps*most)) return undef;
+    return is_greater(gen(eps)*(b-a),abs(v[0],contextptr),contextptr)?gen(0.0):v[0];
+  }
+
   // also sets iszero to -2 if endpoints have same sign, -1 if err or undef
   // 1 if zero found, 2 if sign reversal (no undef),
   // set iszero to 0 on entry if only one root
@@ -2826,7 +2861,8 @@ namespace giac {
     // and searching a sign reversal in each
     decal=(b-a)/nstep;
     b=a+decal;
-    for (int i=0;i<nstep;++i, a=b, fa=fb,b+=decal){
+    gen a1,f1,de(undef); // the sample before a
+    for (int i=0;i<nstep;++i, a1=a, f1=fa, a=b, fa=fb,b+=decal){
 #ifndef NO_STDEXCEPT
       try {
 #endif
@@ -2838,19 +2874,27 @@ namespace giac {
 	continue;
       }
 #endif
-      if (fb.type!=_DOUBLE_)
+      if (fb.type!=_DOUBLE_ || fa.type!=_DOUBLE_)
 	continue;
       if (fb._DOUBLE_val==0){
 	res.push_back(b);
 	continue;
       }
-      if (fa._DOUBLE_val*fb._DOUBLE_val>0)
+      if (fa._DOUBLE_val*fb._DOUBLE_val>0){
+	const double y=std::fabs(fa._DOUBLE_val),y1=f1.type==_DOUBLE_?std::fabs(f1._DOUBLE_val):0,y2=std::fabs(fb._DOUBLE_val);
+	if (y<=y1 && y<=y2 && (y<.6*y1 || y<.6*y2)){ // (near a touching root the farther sample is over twice as high)
+	  const gen c=touching_root(equation,de,var,a1,b,contextptr);
+	  if (!is_undef(c)) res.push_back(c);
+	}
 	continue;
+      }
       vecteur addres=bisection_solver_sr(equation,var,a,b,iszero,faorig,fborig,contextptr);
       if (iszero==1)
 	res=mergevecteur(res,addres);
     }
     comprim(res);
+    for (int i=int(res.size())-1;i>0;--i) // (one root found on both its sides)
+      if (is_greater(decal,gen(1e6)*abs(res[i]-res[i-1],contextptr),contextptr)) res.erase(res.begin()+i);
     return res;
   }
 
@@ -3262,7 +3306,26 @@ namespace giac {
       if (s==2 && _sort(lvar(v0),contextptr)==_sort(v[1],contextptr))
 	return evalf(gsolve(*v0._VECTptr,*v[1]._VECTptr,complex_mode(contextptr),evalf_after,contextptr),1,contextptr);
     }
-    if (s==2 && v[1].type==_IDNT){ 
+    if (s>=4 && v[1].type==_IDNT && v[3].subtype!=_INT_SOLVER){ // fsolve(eq,x,0,3): bounds
+      const gen a=evalf_double(v[2],1,contextptr),b=evalf_double(v[3],1,contextptr);
+      if (a.type==_DOUBLE_ && b.type==_DOUBLE_){
+	v[2]=symb_interval(v[2],v[3]);
+	v.erase(v.begin()+3);
+	--s;
+      }
+    }
+    gen lo(undef),hi; // the bounds of x=lo..hi
+    if (s==2 && v[1].is_equal() && v[1]._SYMBptr->feuille[1].is_interval() && v[1]._SYMBptr->feuille[0].type==_IDNT){
+      v.insert(v.begin()+2,v[1]._SYMBptr->feuille[1]);
+      v[1]=gen(v[1]._SYMBptr->feuille[0]);
+      ++s;
+    }
+    if (s==3 && v[2].is_interval()){
+      lo=evalf_double(v[2]._SYMBptr->feuille[0],1,contextptr);
+      hi=evalf_double(v[2]._SYMBptr->feuille[1],1,contextptr);
+      if (is_strictly_greater(lo,hi,contextptr)) swapgen(lo,hi);
+    }
+    if ((s==2 || !is_undef(lo)) && v[1].type==_IDNT){ 
       // no initial guess, check for poly-like equation
       vecteur lv(lvar(v0));
       lv=lvar(evalf(lv,1,contextptr));
@@ -3281,8 +3344,18 @@ namespace giac {
 	if (is_zero(tmp) || (tmp.type==_VECT && tmp._VECTptr->empty()))
 	  return vecteur(1,v[1]); // (x=x: every x)
 	if (tmp.type==_VECT && tmp._VECTptr->size()<1024)
-	  return fsolve_roots(tmp,contextptr);
+	{
+	  vecteur res(fsolve_roots(tmp,contextptr));
+	  if (!is_undef(lo) && !is_undef(res))
+	    for (int i=int(res.size())-1;i>=0;--i)
+	      if (is_strictly_greater(lo,res[i],contextptr) || is_strictly_greater(res[i],hi,contextptr)) res.erase(res.begin()+i);
+	  return res;
+	}
       }
+    }
+    if (s==2 && v[1].type==_IDNT){
+      vecteur lv(lvar(v0));
+      int lvs=int(lvar(evalf(lv,1,contextptr)).size());
       if (lvs>1)
 	v0=halftan_hyp2exp(v0,contextptr);
       lv=lvar(v0);
@@ -3308,7 +3381,9 @@ namespace giac {
 		  res.push_back(fs);
 	      }
 	    }
-	    return _sort(res,contextptr);
+	    res=gen2vecteur(_sort(res,contextptr));
+	    comprim(res); // (cos(x)=1: 0 and -0)
+	    return res;
 	  }
 	}
       } // end lvs==1 etc.
@@ -3442,7 +3517,13 @@ namespace giac {
     else  {// newton method, call newton
       gguess=newton(v0,v[1],gguess,NEWTON_DEFAULT_ITERATION,gsl_eps,1e-12,!complex_mode(contextptr),1,0,1,0,1,contextptr);
       if (is_greater(1e-8,abs(im(gguess,contextptr),contextptr)/abs(re(gguess,contextptr),contextptr),contextptr))
-	return re(gguess,contextptr);
+	gguess=re(gguess,contextptr);
+      if (gguess.type==_DOUBLE_ && v[1].type==_IDNT){ // where the curve only touches the axis Newton stops at half the digits
+	const double h=1e-3*(1+std::fabs(gguess._DOUBLE_val));
+	gen de(undef);
+	const gen c=touching_root(v0,de,v[1],gguess-gen(h),gguess+gen(h),contextptr);
+	if (!is_undef(c)) return c;
+      }
       return gguess;
     }
     return undef;
