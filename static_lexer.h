@@ -989,14 +989,20 @@
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"tcoeff",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"tcollect",0,9,13},
+#endif
 {"tcollectsin",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"texpand",0,9,13},
+#endif
 #ifdef RELEASE
 {"throw",0,72,13},
 #endif
 {"time",0| 1,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"tlin",0,9,13},
+#endif
 {"total_degree",0,9,13},
 #ifndef NOTURTLE
 {"tourne_droite",0,89,13},
@@ -1008,13 +1014,19 @@
 {"triangle_plein",0,89,13},
 #endif
 {"trig2exp",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"trigcos",0,9,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"trigexpand",0,9,13},
 #endif
 {"trigsimplify",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"trigsin",0,9,13},
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"trigtan",0,9,13},
+#endif
 {"trn",0,9,13},
 {"trunc",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)

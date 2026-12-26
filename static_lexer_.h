@@ -989,14 +989,20 @@ at_tchebyshev2,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_tcoeff,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_tcollect,
+#endif
 at_tcollectsin,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_texpand,
+#endif
 #ifdef RELEASE
 at_throw,
 #endif
 at_time,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_tlin,
+#endif
 at_total_degree,
 #ifndef NOTURTLE
 at_tourne_droite,
@@ -1008,13 +1014,19 @@ at_tran,
 at_triangle_plein,
 #endif
 at_trig2exp,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_trigcos,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_trigexpand,
 #endif
 at_trigsimplify,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_trigsin,
+#endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_trigtan,
+#endif
 at_trn,
 at_trunc,
 #ifdef RELEASE // (typed only, not in FlowCE)
