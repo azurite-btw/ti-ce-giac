@@ -5478,7 +5478,11 @@ namespace giac {
       if (ckalg_it->value.type==_MOD){
 	if ((ckalg_it->value._MODptr+1)->type!=_INT_)
 	  return false;
+#ifdef NO_MOD_FACTOR
+	return false;
+#else
 	return mod_factor(p_primit,p_content,(ckalg_it->value._MODptr+1)->val,f);
+#endif
       }
     }
     // check if one coefficient is complex

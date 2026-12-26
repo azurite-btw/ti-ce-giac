@@ -51,6 +51,7 @@
 #define NO_UNARY_FUNCTION_COMPOSE
 #ifdef FLOWCE
 #define FLOWCE_READER // (kreader.cc cuts the typed line into tokens, input_lexer.cc is empty)
+#define NO_MOD_FACTOR // (no factoring modulo a prime, factor((x^2+1) % 5))
 #define NO_PROGRAMS // (no loops, tests as if ... then, blocks with locals, try, print, input; f(x):=, when, ifte and piecewise stay)
 #endif
 #define STATIC_BUILTIN_LEXER_FUNCTIONS
