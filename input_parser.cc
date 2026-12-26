@@ -102,6 +102,11 @@
 #include "maple.h"
 using namespace std;
 
+#ifdef FLOWCE_READER // (the only mode there is: the branches for the others are left out)
+#define python_compat(ctx) 0
+#define abs_calc_mode(ctx) 0
+#define calc_mode(ctx) 0
+#endif
 #ifndef NO_NAMESPACE_GIAC
 namespace giac {
 #endif // ndef NO_NAMESPACE_GIAC
@@ -3402,6 +3407,7 @@ yyreduce:
 #line 3396 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 23:
 #line 210 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symbolic(at_time,(yyvsp[-2]));}
@@ -3413,6 +3419,7 @@ yyreduce:
     { (yyval)=symbolic(at_solve,symb_equal((yyvsp[-2]),0));}
 #line 3408 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 25:
 #line 212 "input_parser.yy" /* yacc.c:1646  */
@@ -3615,6 +3622,7 @@ yyreduce:
 #line 3606 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 55:
 #line 261 "input_parser.yy" /* yacc.c:1646  */
     {(yyval) = symb_args((yyvsp[-1]));}
@@ -3632,6 +3640,7 @@ yyreduce:
     { (yyval)=symb_args(vecteur(0)); }
 #line 3624 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 58:
 #line 264 "input_parser.yy" /* yacc.c:1646  */
@@ -3640,9 +3649,11 @@ yyreduce:
 	// CERR << python_compat(giac_yyget_extra(scanner)) << tmp << endl;
 	(yyval) = symbolic(*(yyvsp[-3])._FUNCptr,tmp);
         const giac::context * contextptr = giac_yyget_extra(scanner);
+#ifndef FLOWCE_READER
 	if (*(yyvsp[-3])._FUNCptr==at_maple_mode ||*(yyvsp[-3])._FUNCptr==at_xcas_mode ){
           xcas_mode(contextptr)=(yyvsp[-1]).val;
         }
+#endif
 	}
 #line 3638 "y.tab.c" /* yacc.c:1646  */
     break;
@@ -3672,10 +3683,12 @@ yyreduce:
 #line 282 "input_parser.yy" /* yacc.c:1646  */
     {
 	(yyval) = symbolic(*(yyvsp[-2])._FUNCptr,gen(vecteur(0),_SEQ__VECT));
+#ifndef FLOWCE_READER
 	if (*(yyvsp[-2])._FUNCptr==at_rpn)
           rpn_mode(giac_yyget_extra(scanner))=1;
 	if (*(yyvsp[-2])._FUNCptr==at_alg)
           rpn_mode(giac_yyget_extra(scanner))=0;
+#endif
 	}
 #line 3669 "y.tab.c" /* yacc.c:1646  */
     break;
@@ -3799,11 +3812,13 @@ yyreduce:
 #line 3784 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 79:
 #line 321 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=(yyvsp[-1]);}
 #line 3790 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
 #ifndef NO_PROGRAMS
   case 80:
@@ -3924,6 +3939,7 @@ yyreduce:
 #line 3907 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 91:
 #line 385 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=(yyvsp[-1]); /* $$.subtype=1; */ }
@@ -3947,6 +3963,7 @@ yyreduce:
     { (yyval) = symb_dollar(makesequence((yyvsp[-2]),(yyvsp[0]))); }
 #line 3931 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 95:
 #line 389 "input_parser.yy" /* yacc.c:1646  */
@@ -3954,6 +3971,7 @@ yyreduce:
 #line 3937 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 96:
 #line 390 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symb_dollar((yyvsp[0])); }
@@ -3972,6 +3990,7 @@ yyreduce:
     {(yyval)=symbolic(at_ans,-1);}
 #line 3956 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 99:
 #line 394 "input_parser.yy" /* yacc.c:1646  */
@@ -3979,11 +3998,13 @@ yyreduce:
 #line 3962 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 100:
 #line 395 "input_parser.yy" /* yacc.c:1646  */
     { (yyval) = symbolic(((yyvsp[-2]).type==_FUNC?*(yyvsp[-2])._FUNCptr:*at_union),gen(makevecteur((yyvsp[-3]),(yyvsp[-3])*(yyvsp[-1])/100) ,_SEQ__VECT)); }
 #line 3968 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 101:
 #line 396 "input_parser.yy" /* yacc.c:1646  */
@@ -4005,11 +4026,13 @@ yyreduce:
 #line 3988 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 104:
 #line 401 "input_parser.yy" /* yacc.c:1646  */
     { (yyval) = (yyvsp[0]); }
 #line 3994 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 105:
 #line 402 "input_parser.yy" /* yacc.c:1646  */
@@ -4365,6 +4388,7 @@ yyreduce:
 #line 4344 "y.tab.c" /* yacc.c:1646  */
     break;
 
+#ifndef FLOWCE_READER
   case 147:
 #line 546 "input_parser.yy" /* yacc.c:1646  */
     { 
@@ -4386,6 +4410,7 @@ yyreduce:
     { (yyval)=symb_double_deux_points(makevecteur((yyvsp[-2]),(yyvsp[0]))); }
 #line 4366 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
 #ifndef NO_PROGRAMS
   case 150:
@@ -4395,6 +4420,7 @@ yyreduce:
     break;
 
 #endif // NO_PROGRAMS
+#ifndef FLOWCE_READER
   case 151:
 #line 554 "input_parser.yy" /* yacc.c:1646  */
     { (yyval)=symb_double_deux_points(makevecteur((yyvsp[-4]),(yyvsp[-1]))); }
@@ -4428,6 +4454,7 @@ yyreduce:
     {(yyval)=symbolic(*(yyvsp[-1])._FUNCptr,(yyvsp[0])); }
 #line 4406 "y.tab.c" /* yacc.c:1646  */
     break;
+#endif // FLOWCE_READER
 
   case 156:
 #line 572 "input_parser.yy" /* yacc.c:1646  */
@@ -4995,7 +5022,20 @@ yyreturn:
 int giac_yyget_column  (yyscan_t yyscanner);
 
 // Error print routine (store error string in parser_error)
-#if 1
+#ifdef FLOWCE_READER // (the app only shows "syntax error": no text, no column)
+int giac_yyerror(yyscan_t scanner,const char *s){
+  const giac::context * contextptr = giac_yyget_extra(scanner);
+  int line = giac::lexer_line_number(contextptr);
+  const char * token=giac_yyget_text(scanner);
+  bool is_at_end=!strcmp(token,"\xc3\xbf");
+  giac::parsed_gen(is_at_end?giac::undef:giac::string2gen(token,false),contextptr);
+  if (!giac::first_error_line(contextptr)){
+    giac::first_error_line(line,contextptr);
+    giac::error_token_name(is_at_end?"end of input":token,contextptr);
+  }
+  return line;
+}
+#elif 1
 int giac_yyerror(yyscan_t scanner,const char *s) {
  const giac::context * contextptr = giac_yyget_extra(scanner);
  int col = giac_yyget_column(scanner);

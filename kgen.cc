@@ -4456,6 +4456,9 @@ namespace giac {
     return gensizeerr(contextptr);
   }
 
+  static gen sym_add_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT);
+  static gen sym_sub_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT);
+  static gen sym_mult_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT);
   gen operator_plus(const gen & a,const gen & b,unsigned t,GIAC_CONTEXT){
     static bool warnextend=true;
     // if (!( (++control_c_counter) & control_c_counter_mask))
@@ -4593,7 +4596,7 @@ namespace giac {
       //if (a.type==_USER)return (*a._USERptr)+b;
       //if (b.type==_USER)return (*b._USERptr)+a;
     }
-    return sym_add(a,b,contextptr);
+    return sym_add_(a,b,true,contextptr);
   }
 
   gen operator_plus (const gen & a,const gen & b,GIAC_CONTEXT){
@@ -4633,7 +4636,7 @@ namespace giac {
   
 
 
-  gen sym_add(const gen & a,const gen & b,GIAC_CONTEXT){
+  static gen sym_add_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT){ // ck: neither is undef
 #ifdef COMPILE_FOR_STABILITY
     control_c();
 #endif
@@ -4794,10 +4797,12 @@ namespace giac {
     }
     if (b.type==_VECT)
       return sym_add(b,a,contextptr);
-    if (is_undef(a))
-      return a;
-    if (is_undef(b))
-      return b;
+    if (!ck){
+      if (is_undef(a))
+	return a;
+      if (is_undef(b))
+	return b;
+    }
     if (is_inf(a)){
       if (is_inf(b)){
 	if ((a==b) && (a!=unsigned_inf))
@@ -4947,6 +4952,10 @@ namespace giac {
       return makemod(a,*(b._MODptr+1))+b;
     return (do_symb_plus(a,b));
     // settypeerr(gettext("sym_add"));
+  }
+
+  gen sym_add(const gen & a,const gen & b,GIAC_CONTEXT){
+    return sym_add_(a,b,false,contextptr);
   }
 
   static gen subpoly(const gen & th, const gen & other){
@@ -5181,7 +5190,7 @@ namespace giac {
       //if (b.type==_USER)return (-b)+a;
       if (a.type==_STRNG)
 	return a;
-      return sym_sub(a,b,contextptr);
+      return sym_sub_(a,b,true,contextptr);
     }
   }
 
@@ -5197,7 +5206,7 @@ namespace giac {
     return operator_minus(a,b,(a.type<< _DECALAGE) | b.type,context0);
   }
 
-  gen sym_sub(const gen & a,const gen & b,GIAC_CONTEXT){
+  static gen sym_sub_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT){ // ck: neither is undef
 #ifdef COMPILE_FOR_STABILITY
     control_c();
 #endif
@@ -5248,10 +5257,12 @@ namespace giac {
       return sym_add(a,-b,contextptr);
     if (b.type==_VECT)
       return sym_add(-b,a,contextptr);
-    if (is_undef(a))
-      return a;
-    if (is_undef(b))
-      return b;
+    if (!ck){
+      if (is_undef(a))
+	return a;
+      if (is_undef(b))
+	return b;
+    }
     if (is_inf(a)){
       if (is_inf(b)){
 	if ((a==plus_inf) && (b==minus_inf))
@@ -5344,6 +5355,10 @@ namespace giac {
       return makemod(a,*(b._MODptr+1))-b;
     return (do_symb_plus(a,-b));
     // settypeerr(gettext("sym_sub"));
+  }
+
+  gen sym_sub(const gen & a,const gen & b,GIAC_CONTEXT){
+    return sym_sub_(a,b,false,contextptr);
   }
 
   static vecteur negfirst(const vecteur & v){
@@ -5985,7 +6000,7 @@ namespace giac {
       //if (b.type==_USER)return (*b._USERptr)*a;      
       if (a.type==_STRNG || b.type==_STRNG)
 	return gensizeerr(contextptr);
-      return sym_mult(a,b,contextptr);
+      return sym_mult_(a,b,true,contextptr);
     }
     return undef;
   }
@@ -6086,7 +6101,7 @@ namespace giac {
 	if (allow_recursion && perhapsone){
 	  gen num1=undef;
 	  try {
-	    num1=_irem(makesequence(num,2*den),contextptr);
+	    num1=irem_coeffs(makesequence(num,2*den),contextptr);
 	  } catch (std::runtime_error & err){
 	    num1=undef;
 	  }
@@ -6479,7 +6494,7 @@ namespace giac {
     }  
   }
 
-  gen sym_mult(const gen & a,const gen & b,GIAC_CONTEXT){
+  static gen sym_mult_(const gen & a,const gen & b,bool ck,GIAC_CONTEXT){ // ck: neither is undef
 #ifdef COMPILE_FOR_STABILITY
     control_c();
 #endif
@@ -6487,10 +6502,12 @@ namespace giac {
       interrupted = true; ctrl_c=false;
       return gensizeerr(gettext("Stopped by user interruption.")); 
     }
-    if (is_undef(a))
-      return a;
-    if (is_undef(b))
-      return b;
+    if (!ck){
+      if (is_undef(a))
+	return a;
+      if (is_undef(b))
+	return b;
+    }
     if (is_inequality(a) && !is_equal(a)){
       int bs=fastsign(b,contextptr);
       if (bs==-1)
@@ -6745,6 +6762,10 @@ namespace giac {
       return b*makemod(a,*(b._MODptr+1));
     return symb_prod2(a,b);
     // settypeerr(gettext("sym_mult"));
+  }
+
+  gen sym_mult(const gen & a,const gen & b,GIAC_CONTEXT){
+    return sym_mult_(a,b,false,contextptr);
   }
 
   static vecteur inv__VECT(const vecteur & v,GIAC_CONTEXT){
@@ -8292,16 +8313,23 @@ namespace giac {
     return !s.empty() && is_undef(s.front().exponent);
   }
   // e holds undef: lidnt without its list (lidnt can only leave out more, a mute variable)
-  static bool has_undef(const gen & e){
-    if (e.type==_IDNT)
-      return !strcmp(e._IDNTptr->id_name,string_undef);
-    if (e.type==_SYMB)
-      return has_undef(e._SYMBptr->feuille);
-    if (e.type!=_VECT)
+  // (numbers and names without a call each: every sum and product walks its operands here)
+  static bool has_undef(const gen & e0){
+    const gen * e=&e0;
+    while (e->type==_SYMB)
+      e=&e->_SYMBptr->feuille;
+    if (e->type==_IDNT)
+      return !strcmp(e->_IDNTptr->id_name,string_undef);
+    if (e->type!=_VECT)
       return false;
-    const_iterateur it=e._VECTptr->begin(),itend=e._VECTptr->end();
+    const_iterateur it=e->_VECTptr->begin(),itend=e->_VECTptr->end();
     for (;it!=itend;++it){
-      if (has_undef(*it))
+      if (it->type==_IDNT){
+	const char * s=it->_IDNTptr->id_name;
+	if (*s=='u' && !strcmp(s,string_undef))
+	  return true;
+      }
+      else if ((it->type==_SYMB || it->type==_VECT) && has_undef(*it))
 	return true;
     }
     return false;

@@ -29,7 +29,9 @@ at_display,
 at_algvar,
 #endif
 at_alog10,
+#ifdef RELEASE
 at_and,
+#endif
 // at_andsto,
 at_ans,
 at_append,
@@ -506,7 +508,9 @@ at_kill,
 at_l1norm,
 #endif
 at_l2norm,
+#ifdef RELEASE
 at_label,
+#endif
 at_lagrange,
 //at_laguerre,
 #if defined WITH_DESOLVE || defined WITH_LAPLACE
@@ -637,12 +641,16 @@ at_odd,
 at_odesolve,
 #endif
 at_op,
+#ifdef RELEASE
 at_or,
+#endif
 //at_ord,
 at_order_size,
 //at_orsto,
 //at_osculating_circle,
+#ifdef RELEASE
 at_ou,
+#endif
 at_parameter,
 at_part,
 at_partfrac,
@@ -944,7 +952,9 @@ at_tcoeff,
 at_tcollect,
 at_tcollectsin,
 at_texpand,
+#ifdef RELEASE
 at_throw,
+#endif
 at_time,
 at_tlin,
 at_total_degree,
@@ -1016,7 +1026,9 @@ at_with_sqrt,
 //at_write32,
 //at_wz_certificate,
 //at_xcas,
+#ifdef RELEASE
 at_xcas_mode,
+#endif
 //at_xorsto,
 //at_zeros,
 //at_zip,

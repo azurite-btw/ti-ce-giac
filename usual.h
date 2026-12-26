@@ -209,6 +209,7 @@ namespace giac {
   extern const unary_function_ptr * const  at_iquo;
 
   gen _irem(const gen & args,GIAC_CONTEXT);
+  gen irem_coeffs(const gen & args,GIAC_CONTEXT);
   extern const unary_function_ptr * const  at_irem;
 
   gen _mods(const gen & args,GIAC_CONTEXT);

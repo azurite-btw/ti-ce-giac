@@ -6139,7 +6139,8 @@ double my_tan(double arg){
   }
   // gen symb_irem(const gen & a,const gen & b){    return symbolic(at_irem,makevecteur(a,b));  }
   gen _normalmod(const gen & g,GIAC_CONTEXT);
-  gen _irem(const gen & args,GIAC_CONTEXT){
+  // the numbers of a are reduced, a letter stays: (-1)^(3n)=(-1)^n
+  gen irem_coeffs(const gen & args,GIAC_CONTEXT){
     if (args.type==_STRNG && args.subtype==-1) return  args;
     if (args.type==_VECT && args._VECTptr->size()==2 && args._VECTptr->front().type==_INT_ && args._VECTptr->back().type==_INT_){
       int a=args._VECTptr->front().val,b=args._VECTptr->back().val;
@@ -6250,13 +6251,13 @@ double my_tan(double arg){
       gen arg=v.front()._SYMBptr->feuille;
       if (v.front()._SYMBptr->sommet==at_pow && arg.type==_VECT && arg._VECTptr->size()==2 ){
 	if (is_integer(arg._VECTptr->front()) && is_integer(arg._VECTptr->back()) )
-	  return powmod(_irem(makesequence(arg._VECTptr->front(),v.back()),contextptr),arg._VECTptr->back(),v.back());
-	return pow(_irem(makesequence(arg._VECTptr->front(),v.back()),contextptr),arg._VECTptr->back(),contextptr);
+	  return powmod(irem_coeffs(makesequence(arg._VECTptr->front(),v.back()),contextptr),arg._VECTptr->back(),v.back());
+	return pow(irem_coeffs(makesequence(arg._VECTptr->front(),v.back()),contextptr),arg._VECTptr->back(),contextptr);
       }
       if (v.front()._SYMBptr->sommet==at_neg)
-	return _irem(makesequence(simplifier((v.back()-1)*arg,contextptr),v.back()),contextptr);
+	return irem_coeffs(makesequence(simplifier((v.back()-1)*arg,contextptr),v.back()),contextptr);
       if (v.front()._SYMBptr->sommet==at_prod || v.front()._SYMBptr->sommet==at_plus){
-	return v.front()._SYMBptr->sommet(_irem(makesequence(arg,v.back()),contextptr),contextptr);
+	return v.front()._SYMBptr->sommet(irem_coeffs(makesequence(arg,v.back()),contextptr),contextptr);
       }
       if (v.front()._SYMBptr->sommet==at_inv){
 	gen g=invmod(arg,v.back());
@@ -6272,13 +6273,13 @@ double my_tan(double arg){
       gen g=invmod(v.front()._FRACptr->den,v.back());
       if (!is_positive(g,contextptr))
 	g= g+v.back();
-      return _irem(makesequence(v.front()._FRACptr->num*g,v.back()),contextptr);
+      return irem_coeffs(makesequence(v.front()._FRACptr->num*g,v.back()),contextptr);
     }
     if (v.front().type==_VECT){
       const_iterateur it=v.front()._VECTptr->begin(),itend=v.front()._VECTptr->end();
       vecteur res;
       for (;it!=itend;++it)
-	res.push_back(_irem(makesequence(*it,v.back()),contextptr));
+	res.push_back(irem_coeffs(makesequence(*it,v.back()),contextptr));
       return gen(res,v.front().subtype);
     }
     if (v.front().type==_IDNT)
@@ -6299,6 +6300,15 @@ double my_tan(double arg){
       }
     }
     return r;
+  }
+  gen _irem(const gen & args,GIAC_CONTEXT){
+    if (args.type==_VECT && args._VECTptr->size()==2){ // FlowCE: irem(7,0) crashed, irem(x^2,x-1) was x^2
+      const gen & a=args._VECTptr->front(),& b=args._VECTptr->back();
+      if (is_exactly_zero(b)) return undef;
+      if (a.type!=_VECT && contains(a,vx_var()) && contains(b,vx_var())) return _rem(args,contextptr);
+      if ((a.type==_SYMB || a.type==_IDNT) && b.type!=_VECT && !lidnt(a).empty()) return a-b*_floor(a/b,contextptr); // (irem(k,3) was k: wrong in a sum)
+    }
+    return irem_coeffs(args,contextptr);
   }
   static const char _irem_s []="irem";
   static string printasirem(const gen & g,const char * s,GIAC_CONTEXT){

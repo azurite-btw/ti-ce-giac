@@ -29,7 +29,9 @@
 {"algvar",0,9,13},
 #endif
 {"alog10",0,9,13},
+#ifdef RELEASE
 {"and",0| 1,33,13},
+#endif
 //{"andsto",0 | 1,9,13},
 {"ans",0,9,13},
 {"append",0,9,13},
@@ -506,7 +508,9 @@
 {"l1norm",0,9,13},
 #endif
 {"l2norm",0,9,13},
+#ifdef RELEASE
 {"label",0,72,13},
+#endif
 {"lagrange",0,9,13},
 //{"laguerre",0,9,13},
 #if defined WITH_DESOLVE || defined WITH_LAPLACE
@@ -637,12 +641,16 @@
 {"odesolve",0,9,13},
 #endif
 {"op",0,9,13},
+#ifdef RELEASE
 {"or",0| 1,33,13},
+#endif
 //{"ord",0,9,13},
 {"order_size",0,9,13},
 //{"orsto",0 | 1,9,13},
 //{"osculating_circle",0,9,13},
+#ifdef RELEASE
 {"ou",0| 1,33,13},
+#endif
 {"parameter",0 | 1,9,13},
 {"part",0,9,13},
 {"partfrac",0,9,13},
@@ -944,7 +952,9 @@
 {"tcollect",0,9,13},
 {"tcollectsin",0,9,13},
 {"texpand",0,9,13},
+#ifdef RELEASE
 {"throw",0,72,13},
+#endif
 {"time",0| 1,9,13},
 {"tlin",0,9,13},
 {"total_degree",0,9,13},
@@ -1016,7 +1026,9 @@
 //{"write32",0,9,13},
 //{"wz_certificate",0,9,13},
 //{"xcas",0,9,13},
+#ifdef RELEASE
 {"xcas_mode",0,9,13},
+#endif
 //{"xorsto",0| 1,9,13},
 //{"zeros",0| 1,9,13},
 //{"zip",0,9,13},

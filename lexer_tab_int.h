@@ -33,8 +33,8 @@
       {"algebraic"              ,0, _SYMB, _INT_TYPE, T_TYPE_ID},
 #ifndef NO_PROGRAMS
       {"alors",0,0,0,T_THEN},
-#endif
       {"args",1,0,0,T_ARGS},
+#endif
       //{"axes"         ,1,_AXES , _INT_PLOT ,T_NUMBER},
       //{"bareiss"         ,1, _BAREISS, _INT_SOLVER,T_NUMBER},
       {"base"         ,1,_BASE , _INT_MAPLECONVERSION ,T_NUMBER},

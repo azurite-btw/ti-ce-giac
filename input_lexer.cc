@@ -1,3 +1,8 @@
+// FlowCE: not compiled, kreader.cc does its work (FLOWCE_READER in config.h); kept for merges
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+#ifndef FLOWCE_READER
 #line 2 "input_lexer.cc"
 
 #line 4 "input_lexer.cc"
@@ -4466,5 +4471,4 @@ int confirm(const char * msg1,const char * msg2,bool acexit=false);
 #ifndef NO_NAMESPACE_GIAC
   } // namespace giac
 #endif // ndef NO_NAMESPACE_GIAC
-  
-
+#endif // FLOWCE_READER
