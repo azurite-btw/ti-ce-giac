@@ -84,6 +84,14 @@ namespace giac {
       }
       return gen(v,f0.subtype);
     }
+    if (f0.is_symb_of_sommet(at_plus) && f0._SYMBptr->feuille.type==_VECT){ // FlowCE: term by term (sinh(2*t)-2*exp(t) as one integral: an error)
+      const vecteur & v=*f0._SYMBptr->feuille._VECTptr;
+      gen r=0;
+      for (unsigned i=0;i<v.size() && !is_undef(r);++i)
+	r=r+laplace(v[i],x,s,contextptr);
+      if (!is_undef(r))
+	return ratnormal(r,contextptr);
+    }
     gen t(s);
     if (s==x){
 #ifdef GIAC_HAS_STO_38
