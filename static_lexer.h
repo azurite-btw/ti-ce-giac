@@ -288,7 +288,9 @@
 //{"erfs",0,9,13},
 {"euler",0,9,13},
 //{"euler_mac_laurin",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"eval",0| 1,9,13},
+#endif
 {"eval_level",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"evalb",0| 1,9,13},
@@ -354,7 +356,9 @@
 //{"fisherd_icdf",0,9,13},
 {"flatten",0,9,13},
 {"flatten1",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"float",0,9,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"float2rational",0,9,13},
 #endif
@@ -451,7 +455,9 @@
 {"id",0,9,13},
 {"idivis",0,9,13},
 {"idn",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"iegcd",0,9,13},
+#endif
 {"ifactor",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"ifactors",0,9,13},
@@ -598,9 +604,13 @@
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"makevector",0,9,13},
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"map",0,9,13},
+#endif
 //{"mat2list",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"matpow",0,9,13},
+#endif
 {"matrix",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"matrix_norm",0,9,13},
@@ -753,7 +763,9 @@
 #endif
 {"product",0| 1,9,13},
 //{"prog_eval_level",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"proot",0,9,13},
+#endif
 {"propfrac",0,9,13},
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"ptayl",0,9,13},
@@ -778,7 +790,9 @@
 {"quo",0,9,13},
 #endif
 {"quorem",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"quote",0| 1,9,13},
+#endif
 //{"r2e",0,9,13},
 {"rand",0,9,13},
 {"randbinomial",0,9,13},
@@ -914,7 +928,9 @@
 {"sort",0,9,13},
 {"sorta",0,9,13},
 {"sortd",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"sorted",0,9,13},
+#endif
 //{"sphere",0,9,13},
 //{"spherical2rectangular",0,9,13},
 //{"split",0,9,13},

@@ -288,7 +288,9 @@ at_equal2list,
 //at_erfs,
 at_euler,
 //at_euler_mac_laurin,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_eval,
+#endif
 at_eval_level,
 #ifdef RELEASE
 at_evalb,
@@ -354,7 +356,9 @@ at_fill_rect,
 //at_fisherd_icdf,
 at_flatten,
 at_flatten1,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_float,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_float2rational,
 #endif
@@ -451,7 +455,9 @@ at_icontent,
 at_id,
 at_idivis,
 at_idn,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_iegcd,
+#endif
 at_ifactor,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_ifactors,
@@ -598,9 +604,13 @@ at_makesuite,
 #ifdef RELEASE
 at_makevector,
 #endif
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_map,
+#endif
 //at_mat2list,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_matpow,
+#endif
 at_matrix,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_matrix_norm,
@@ -753,7 +763,9 @@ at_printpow,
 #endif
 at_product,
 //at_prog_eval_level,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_proot,
+#endif
 at_propfrac,
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_ptayl,
@@ -778,7 +790,9 @@ at_quartiles,
 at_quo,
 #endif
 at_quorem,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_quote,
+#endif
 //at_r2e,
 at_rand,
 at_randbinomial,
@@ -914,7 +928,9 @@ at_sommet,
 at_sort,
 at_sorta,
 at_sortd,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_sorted,
+#endif
 //at_sphere,
 //at_spherical2rectangular,
 //at_split,

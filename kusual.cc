@@ -5829,6 +5829,7 @@ double my_tan(double arg){
     if ( (args.type!=_VECT) || args._VECTptr->empty() )
       return gensizeerr(contextptr);
     vecteur & a = *args._VECTptr;
+    if (a.size()==2 && is_integral(a.front()) && is_integral(a.back())) return _iegcd(args,contextptr); // (FlowCE: one command for both)
     if ( (a.front().type==_VECT) && (a.back().type==_VECT) ){
       vecteur u,v,d;
       egcd(*a.front()._VECTptr,*a.back()._VECTptr,0,u,v,d);
