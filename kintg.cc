@@ -1022,6 +1022,16 @@ namespace giac {
   static bool sqrt_quadratic(const gen & e,const gen & x,const vecteur & rvar,gen & res,GIAC_CONTEXT);
 #endif
 
+  // a root of x^2=D: 2a for 4a^2, read off (sqrt_noabs solves and factors it: 8 s on the calculator), else sqrt_noabs's
+  static gen sqrt_of_square(const gen & D,GIAC_CONTEXT){
+    gen r=sqrt(D,contextptr);
+    const vecteur v(lop(r,at_abs));
+    for (const_iterateur it=v.begin();it!=v.end();++it) r=subst(r,*it,it->_SYMBptr->feuille,false,contextptr);
+    const vecteur w(lvar(r));
+    for (const_iterateur it=w.begin();it!=w.end();++it) if (it->type!=_IDNT) return sqrt_noabs(D,contextptr);
+    return is_zero(ratnormal(r*r-D,contextptr),contextptr)?r:sqrt_noabs(D,contextptr);
+  }
+
   static bool integrate_sqrt(gen & e,const gen & gen_x,const vecteur & rvar,gen & res,gen & remains_to_integrate,int intmode,GIAC_CONTEXT){ // x and a power
     // subcase 1: power is a fraction of int
     // find rational parametrization if possible
@@ -1314,7 +1324,7 @@ namespace giac {
 	  else {
 	    gen D=b*b-gen(4)*a*c;
 	    // (a positive number: sqrt_noabs solves and factors x^2-D)
-	    D=lidnt(D).empty() && is_strictly_positive(D,contextptr)?sqrt(D,contextptr):sqrt_noabs(D,contextptr);
+	    D=lidnt(D).empty() && is_strictly_positive(D,contextptr)?sqrt(D,contextptr):sqrt_of_square(D,contextptr);
 	    gen sD=sign(D,contextptr);
 	    if (is_minus_one(sD)){
 	      D=-D;

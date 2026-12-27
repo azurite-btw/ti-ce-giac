@@ -1775,10 +1775,30 @@ namespace giac {
   }
 #endif
 
+  // 1 or -1: a quadratic without real roots, by its discriminant (x^2+sqrt(2)*x+1: 2 s on the calculator by Sturm); 0: not one
+  static __attribute__((noinline)) int quadratic_sign(const gen & g,GIAC_CONTEXT){
+    const vecteur v(lidnt(g));
+    gen c[3];
+    double d[3];
+    if (v.size()!=1 || lvarx(g,v[0])!=v || !is_quadratic_wrt(g,v[0],c[0],c[1],c[2],contextptr))
+      return 0;
+    for (int i=0;i<3;++i){
+      const gen y=evalf_double(c[i],1,contextptr);
+      if (y.type!=_DOUBLE_)
+	return 0;
+      d[i]=y._DOUBLE_val;
+    }
+    if (!(4*d[0]*d[2]-d[1]*d[1]>1e-3*(d[1]*d[1]+fabs(d[0]*d[2])))) // (clear of a float's rounding)
+      return 0;
+    return d[0]>0?1:-1;
+  }
+
   static int insturmsign1(const gen & g0,bool strict,GIAC_CONTEXT){
 #ifdef FLOWCE
     if (both_signs(g0,contextptr))
       return 0;
+    if (const int s=quadratic_sign(g0,contextptr))
+      return s;
 #endif
     gen g=recursive_normal(exact(g0,contextptr),contextptr);
     if (has_i(g))

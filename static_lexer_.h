@@ -110,9 +110,7 @@ at_cache_tortue,
 #ifdef WITH_SHEET
 at_camembert,
 #endif
-#ifdef RELEASE // (typed only, not in FlowCE)
 at_canonical_form,
-#endif
 #ifndef NOTURTLE
 at_cap,
 #endif
@@ -597,7 +595,9 @@ at_logb,
 //at_lower,
 at_lu,
 at_lvar,
+#ifdef RELEASE // (typed only, not in FlowCE)
 at_makelist,
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 at_makemat,
 #endif

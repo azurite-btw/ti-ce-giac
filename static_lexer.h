@@ -110,9 +110,7 @@
 #ifdef WITH_SHEET
 {"camembert",0,9,13},
 #endif
-#ifdef RELEASE // (typed only, not in FlowCE)
 {"canonical_form",0,9,13},
-#endif
 #ifndef NOTURTLE
 {"cap",0,89,13},
 #endif
@@ -597,7 +595,9 @@
 //{"lower",0,9,13},
 {"lu",0,9,13},
 {"lvar",0,9,13},
+#ifdef RELEASE // (typed only, not in FlowCE)
 {"makelist",0,9,13},
+#endif
 #ifdef RELEASE // (typed only, not in FlowCE)
 {"makemat",0,9,13},
 #endif
