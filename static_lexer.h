@@ -1,7 +1,7 @@
 // -*- mode:text -*-
+{"Heaviside",0,9,13},
 #ifdef RELEASE
 {"Kronecker",0,9,13},
-{"Heaviside",0,9,13},
 #endif
 #ifdef WITH_QUAD
 {"a2q",0,9,13},

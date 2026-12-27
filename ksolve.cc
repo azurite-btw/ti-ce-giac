@@ -2634,8 +2634,11 @@ namespace giac {
   static define_unary_function_eval (__realproot,&_realproot,_realproot_s);
   define_unary_function_ptr5( at_realproot ,alias_at_realproot,&__realproot,0,true);
 
+  // a number, not nan or infinity (by comparisons: on the calculator nan-nan is 0)
+  static bool is_num(double v){ return v>=-1e38 && v<=1e38; }
+
   // bisection solver on a0,b0 with a sign reversal inside
-  static vecteur bisection_solver_sr(const gen & equation,const gen & var,const gen & a0,const gen &b0,int & iszero,double faorig,double fborig,GIAC_CONTEXT){
+  static vecteur bisection_solver_sr(const gen & equation,const gen & var,const gen & a0,const gen &b0,int & iszero,GIAC_CONTEXT){
     gen a=a0,b=b0;
     gen fa=subst(equation,var,a,false,contextptr);
     fa=eval(fa,1,contextptr);
@@ -2649,6 +2652,7 @@ namespace giac {
       iszero=1;
       return vecteur(1,b);
     }
+    const double most=std::max(fa.type==_DOUBLE_?std::fabs(fa._DOUBLE_val):0,fb.type==_DOUBLE_?std::fabs(fb._DOUBLE_val):0);
     // sign change in [a,b]
     // number of steps
     gen n=ln(abs(b-a,contextptr),contextptr)-ln(max(abs(b,contextptr),abs(a,contextptr),contextptr),contextptr)+53;
@@ -2693,7 +2697,9 @@ namespace giac {
       }
     }
     iszero=2;
-    if (fa.type==_DOUBLE_ && fb.type==_DOUBLE_ && fabs(fa._DOUBLE_val*fb._DOUBLE_val/faorig/fborig)<1e-10)
+    // a root, not a pole or a jump: far smaller there than at a0 and b0 (with the values at the bounds of the search, 7 digits
+    // were too few: tan(x)=x lost 4.49341, tan(x)=1/2 had pi/2)
+    if (fa.type==_DOUBLE_ && fb.type==_DOUBLE_ && is_num(fa._DOUBLE_val) && is_num(fb._DOUBLE_val) && std::max(std::fabs(fa._DOUBLE_val),std::fabs(fb._DOUBLE_val))<=.05*most)
       iszero=1;
     return vecteur(1,(a+b)/2);
   }
@@ -2712,9 +2718,6 @@ namespace giac {
     return f.type==_DOUBLE_?f._DOUBLE_val:nan();
   }
 
-  // a number, not nan or infinity (by comparisons: on the calculator nan-nan is 0)
-  static bool is_num(double v){ return v>=-1e38 && v<=1e38; }
-
   static double solve_eps(){ return 16*(sizeof(double)<8?1.2e-7:2.2e-16); }
 
   // A root between a and b where e only touches 0, cos(x)-1 at 2*pi: there its derivative de (undef:
@@ -2725,7 +2728,7 @@ namespace giac {
     const double da=eval_at(de,x,a,contextptr),db=eval_at(de,x,b,contextptr);
     if (!(da*db<0)) return undef;
     int z=0;
-    const vecteur v=bisection_solver_sr(de,x,a,b,z,da,db,contextptr);
+    const vecteur v=bisection_solver_sr(de,x,a,b,z,contextptr);
     if (v.empty()) return undef;
     // 0 there: far below its values around, or as small as the rounding of x or of its terms (e^x-x-1: of 1 and 1)
     const double eps=solve_eps(),c=std::fabs(eval_at(e,x,v[0],contextptr));
@@ -2891,12 +2894,9 @@ namespace giac {
       iszero=-1;
       return vecteur(0);
     }
-    double faorig=fa._DOUBLE_val,fborig=fb._DOUBLE_val;
     if (!onlyone){ // from the edge itself
       if (from_edge(equation,var,a,fa,ea?a-ab:abeg-decal,ea,contextptr)) res.push_back(a);
       if (from_edge(equation,var,b,fb,eb?ob:bend+decal,eb,contextptr)) res.push_back(b);
-      if (faorig==0) faorig=1; // (a root: said above; they are the size of e in the test for poles)
-      if (fborig==0) fborig=1;
     }
     if (onlyone){
       if (fa._DOUBLE_val*fb._DOUBLE_val>0){
@@ -2942,7 +2942,7 @@ namespace giac {
 	  return vecteur(0);
 	}
       }
-      return bisection_solver_sr(equation,var,a,b,iszero,faorig,fborig,contextptr);
+      return bisection_solver_sr(equation,var,a,b,iszero,contextptr);
     }
     // we are searching many zeros in this interval, cutting it in small intervals
     // and searching a sign reversal in each
@@ -2974,7 +2974,7 @@ namespace giac {
 	gen c=ra?a:b,fc=ra?fa:fb;
 	if (domain_edge(equation,var,c,ra?b:a,fc,contextptr)) res.push_back(c);
 	else if (fc._DOUBLE_val*(ra?fa:fb)._DOUBLE_val<0){
-	  const vecteur w=ra?bisection_solver_sr(equation,var,a,c,iszero,faorig,fborig,contextptr):bisection_solver_sr(equation,var,c,b,iszero,faorig,fborig,contextptr);
+	  const vecteur w=ra?bisection_solver_sr(equation,var,a,c,iszero,contextptr):bisection_solver_sr(equation,var,c,b,iszero,contextptr);
 	  if (iszero==1) res=mergevecteur(res,w);
 	}
 	continue;
@@ -2987,7 +2987,7 @@ namespace giac {
 	}
 	continue;
       }
-      vecteur addres=bisection_solver_sr(equation,var,a,b,iszero,faorig,fborig,contextptr);
+      vecteur addres=bisection_solver_sr(equation,var,a,b,iszero,contextptr);
       if (iszero==1)
 	res=mergevecteur(res,addres);
     }

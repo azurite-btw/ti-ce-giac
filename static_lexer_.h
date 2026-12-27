@@ -1,6 +1,6 @@
 // -*- mode:text -*-
-#ifdef RELEASE
 at_Heaviside,
+#ifdef RELEASE
 at_Kronecker,
 #endif
 #ifdef WITH_QUAD
